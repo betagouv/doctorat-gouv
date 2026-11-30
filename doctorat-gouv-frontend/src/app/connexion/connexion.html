@@ -36,6 +36,7 @@
                   (click)="selectRole('demandeur')"
                   role="tab"
                   [attr.aria-selected]="selectedRole === 'demandeur'">
+            <span class="fr-icon-user-line" aria-hidden="true"></span>
             {{ 'CONNEXION.ROLE_DEMANDEUR' | translate }}
           </button>
           <button type="button"
@@ -44,6 +45,7 @@
                   (click)="selectRole('directeur')"
                   role="tab"
                   [attr.aria-selected]="selectedRole === 'directeur'">
+            <span class="fr-icon-team-line" aria-hidden="true"></span>
             {{ 'CONNEXION.ROLE_DIRECTEUR' | translate }}
           </button>
         </div>
