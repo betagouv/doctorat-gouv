@@ -6,6 +6,36 @@
   display: block;
 }
 
+/* Garde la photo à taille fixe (~100vh, comme en mode "Directeur de thèse")
+   et remplit le reste de la colonne par la couleur de fond de la photo. */
+@media (min-width: 992px) {
+  .presentation-column {
+    background-image: none;
+    background-color: #9898F2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .presentation-column::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background-image: url('/assets/fond-formulaire-desktop-1440x1500.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+  }
+
+  .presentation-content {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .role-selection {
   display: grid;
   grid-template-columns: 1fr 1fr;
