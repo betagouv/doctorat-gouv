@@ -101,7 +101,7 @@
           </fieldset>
 
           <!-- Nom -->
-          <div class="form-field fr-mb-2w" [class.fr-input-group--error]="nom?.invalid && nom?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="nom?.invalid && nom?.touched">
             <label class="fr-label" for="nom">
               {{ 'INSCRIPTION.FIELD_NOM' | translate }} <span class="required-star">*</span>
             </label>
@@ -114,7 +114,7 @@
           </div>
 
           <!-- Prénom -->
-          <div class="form-field fr-mb-2w" [class.fr-input-group--error]="prenom?.invalid && prenom?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="prenom?.invalid && prenom?.touched">
             <label class="fr-label" for="prenom">
               {{ 'INSCRIPTION.FIELD_PRENOM' | translate }} <span class="required-star">*</span>
             </label>
@@ -155,7 +155,7 @@
           </div>
 
           <!-- Email -->
-          <div class="form-field fr-mb-2w" [class.fr-input-group--error]="email?.invalid && email?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="email?.invalid && email?.touched">
             <label class="fr-label" for="email">
               {{ 'INSCRIPTION.FIELD_EMAIL' | translate }} <span class="required-star">*</span>
             </label>
@@ -174,7 +174,7 @@
           </div>
 
           <!-- Mot de passe -->
-          <div class="form-field fr-mb-2w" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
             <label class="fr-label" for="motDePasse">
               {{ 'INSCRIPTION.FIELD_PASSWORD' | translate }} <span class="required-star">*</span>
             </label>
@@ -195,7 +195,7 @@
           </div>
 
           <!-- Confirmation mot de passe -->
-          <div class="form-field fr-mb-2w"
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur"
                [class.fr-input-group--error]="(confirmationMdp?.invalid && confirmationMdp?.touched) || (form.errors?.['passwordMismatch'] && confirmationMdp?.touched)">
             <label class="fr-label" for="confirmationMdp">
               {{ 'INSCRIPTION.FIELD_CONFIRM_PASSWORD' | translate }} <span class="required-star">*</span>
@@ -226,7 +226,7 @@
           </div>
 
           <!-- Bouton Continuer -->
-          <button type="submit"
+          <button *ngIf="!isDirecteur" type="submit"
                   class="fr-btn fr-btn--primary fr-btn--icon-right fr-icon-arrow-right-line fr-mt-2w"
                   [disabled]="form.invalid || isSubmitting">
             <span *ngIf="!isSubmitting">{{ isDirecteur ? ('INSCRIPTION.SUBMIT' | translate) : ('INSCRIPTION.BTN_CONTINUER' | translate) }}</span>

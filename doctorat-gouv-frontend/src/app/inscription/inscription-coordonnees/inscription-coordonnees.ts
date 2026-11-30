@@ -124,6 +124,11 @@ export class InscriptionCoordonnees implements OnInit {
 
   onRoleChange(): void {
     if (this.isDirecteur) {
+      this.nom?.clearValidators();
+      this.prenom?.clearValidators();
+      this.email?.clearValidators();
+      this.motDePasse?.clearValidators();
+      this.confirmationMdp?.clearValidators();
       this.situation?.clearValidators();
       this.situation?.setValue('');
       this.masterConfirme?.clearValidators();
@@ -131,6 +136,11 @@ export class InscriptionCoordonnees implements OnInit {
       this.demarche?.clearValidators();
       this.demarche?.setValue('DOCTORAT');
     } else {
+      this.nom?.setValidators([Validators.required, Validators.maxLength(100)]);
+      this.prenom?.setValidators([Validators.required, Validators.maxLength(100)]);
+      this.email?.setValidators([Validators.required, Validators.email]);
+      this.motDePasse?.setValidators([Validators.required, Validators.minLength(12)]);
+      this.confirmationMdp?.setValidators([Validators.required]);
       this.situation?.setValidators([Validators.required]);
       this.situation?.markAsPristine();
       this.majValidationMaster();
@@ -140,6 +150,11 @@ export class InscriptionCoordonnees implements OnInit {
       this.demarche?.setValidators([Validators.required]);
       this.demarche?.markAsPristine();
     }
+    this.nom?.updateValueAndValidity();
+    this.prenom?.updateValueAndValidity();
+    this.email?.updateValueAndValidity();
+    this.motDePasse?.updateValueAndValidity();
+    this.confirmationMdp?.updateValueAndValidity();
     this.situation?.updateValueAndValidity();
     this.demarche?.updateValueAndValidity();
   }
