@@ -53,7 +53,7 @@ public class PrcLoginController {
      * permettre d'obtenir un rôle à privilèges (ADMIN, ECOLE_DOCTORALE, LABORATOIRE).
      */
     private static final Set<RoleUtilisateur> ROLES_AUTORISES =
-            EnumSet.of(RoleUtilisateur.DIRECTEUR_THESE);
+            EnumSet.of(RoleUtilisateur.DIRECTEUR_THESE, RoleUtilisateur.CANDIDAT);
 
     private final PrcProperties prcProperties;
     /**

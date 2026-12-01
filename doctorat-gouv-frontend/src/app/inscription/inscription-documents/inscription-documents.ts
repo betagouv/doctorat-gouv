@@ -199,16 +199,35 @@ export class InscriptionDocuments implements OnInit {
       this.pieces.forEach(p => formData.append('piecesComplementaires', p.file));
     }
 
-    this.authService.inscrireComplet(formData).subscribe({
-      next: () => {
-        this.demandeContextService.poserNouveauCompte();
-        this.router.navigate(['/inscription/terminee']);
-      },
-      error: (err) => {
-        this.isSubmitting = false;
-        this.globalError = err?.error?.error || this.translate.instant('INSCRIPTION.ERROR_SUBMIT');
-      }
-    });
+    if (this.completionMode) {
+      this.authService.completerProfil(formData).subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.store.clear();
+          this.router.navigate(['/tableau-de-bord-candidat']);
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.globalError = err?.error?.error || this.translate.instant('INSCRIPTION.ERROR_SUBMIT');
+        }
+      });
+    } else {
+      this.authService.inscrireComplet(formData).subscribe({
+        next: () => {
+          this.demandeContextService.poserNouveauCompte();
+          this.router.navigate(['/inscription/terminee']);
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.globalError = err?.error?.error || this.translate.instant('INSCRIPTION.ERROR_SUBMIT');
+        }
+      });
+    }
+  }
+
+  get completionMode(): boolean {
+    const user = this.authService.currentUser();
+    return !!user && user.role === 'CANDIDAT' && this.authService.isLoggedIn();
   }
 
   private validerPdf(file: File, maxSize: number): string | null {

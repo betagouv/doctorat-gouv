@@ -251,13 +251,34 @@ public class AuthService {
         ConnexionResponse response = inscrire(base);
         String userId = response.getUtilisateur().getId();
 
+        completerProfil(userId, request, cv, pieces);
+
+        return response;
+    }
+
+    /**
+     * Complete le profil d'un candidat deja existant (coordonnees + fichiers).
+     * Utilise pour l'inscription manuelle (apres creation du compte) et pour la
+     * completion de profil d'un compte cree via PRC.
+     */
+    public void completerProfil(String userId, InscriptionCompletRequest request,
+                                MultipartFile cv, List<MultipartFile> pieces) {
         Utilisateur utilisateur = utilisateurRepository.findById(userId)
-                .orElseThrow(() -> new IllegalStateException("Utilisateur introuvable après inscription"));
-
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouvé"));
         utilisateur.setDemarche(request.getDemarche());
+        if (request.getPrenom() != null && !request.getPrenom().isBlank()) {
+            utilisateur.setPrenom(request.getPrenom());
+        }
+        if (request.getNom() != null && !request.getNom().isBlank()) {
+            utilisateur.setNom(request.getNom());
+        }
+        utilisateurRepository.save(utilisateur);
 
-        ProfilCandidat profilCandidat = new ProfilCandidat();
-        profilCandidat.setUtilisateur(utilisateur);
+        ProfilCandidat profilCandidat = profilCandidatRepository.findByUtilisateurId(userId)
+                .orElse(new ProfilCandidat());
+        if (profilCandidat.getUtilisateur() == null) {
+            profilCandidat.setUtilisateur(utilisateur);
+        }
         profilCandidat.setCivilite(request.getCivilite());
         profilCandidat.setSituation(request.getSituation());
         profilCandidat.setTelephone(request.getTelephone());
@@ -271,8 +292,7 @@ public class AuthService {
         profilCandidat.setPiecesFilenames(piecePaths);
 
         profilCandidatRepository.save(profilCandidat);
-
-        return response;
+        log.info("Profil complete pour l'utilisateur {}", userId);
     }
 
     private String genererMotDePasseTemporaire() {

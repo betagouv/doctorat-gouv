@@ -135,10 +135,16 @@ public class PrcLoginSuccessHandler implements AuthenticationSuccessHandler {
     private String destinationPour(PrcAccountService.ResultatConnexionPrc resultat, Utilisateur utilisateur) {
 
         boolean estDirecteur = utilisateur.getRole() == RoleUtilisateur.DIRECTEUR_THESE;
+        boolean estCandidat = utilisateur.getRole() == RoleUtilisateur.CANDIDAT;
 
         if (resultat.compteCree() && estDirecteur) {
             // Compte neuf : completions du profil d'abord.
             return "/espace-directeur-these";
+        }
+
+        if (resultat.compteCree() && estCandidat) {
+            // Compte neuf : forcer la completion du profil (wizard d'inscription).
+            return "/inscription/coordonnees";
         }
 
         // Compte existant (ou role non directeur) : tableau de bord du role reel.

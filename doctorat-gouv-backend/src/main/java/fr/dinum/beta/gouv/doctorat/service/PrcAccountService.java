@@ -1,12 +1,15 @@
 package fr.dinum.beta.gouv.doctorat.service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
@@ -77,17 +80,28 @@ public class PrcAccountService {
      */
     private static final String SUFFIXE_EMAIL_SQUELETTE = "@sans-email.invalid";
 
+    /** Template Brevo de confirmation de compte candidat (template 61). */
+    private static final int BREVO_TEMPLATE_CONFIRMATION_CANDIDAT = 61;
+
+    @Value("${app.mail.enabled:false}")
+    private boolean mailEnabled;
+
+    @Value("${app.mail.stub-mailbox:}")
+    private String stubMailbox;
 
     private final UtilisateurRepository utilisateurRepository;
     private final InvitationDirecteurTheseRepository invitationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final BrevoEmailService emailService;
 
     public PrcAccountService(UtilisateurRepository utilisateurRepository,
                              InvitationDirecteurTheseRepository invitationRepository,
-                             PasswordEncoder passwordEncoder) {
+                             PasswordEncoder passwordEncoder,
+                             BrevoEmailService emailService) {
         this.utilisateurRepository = utilisateurRepository;
         this.invitationRepository = invitationRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -226,8 +240,42 @@ public class PrcAccountService {
         utilisateur = utilisateurRepository.save(utilisateur);
         log.info("Creation JIT d'un compte PRC : id={} email={} role={} personId={}",
                 utilisateur.getId(), email, role, personId);
+
+        // Mail de bienvenue (confirmation) pour un nouveau compte candidat (template 61).
+        // L'echec d'envoi ne bloque jamais la connexion.
+        if (role == RoleUtilisateur.CANDIDAT) {
+            envoyerMailConfirmationCandidat(utilisateur);
+        }
+
         // Compte tout juste cree : le front ira completer le profil (auto-rempli par PRC).
         return new ResultatConnexionPrc(utilisateur, true);
+    }
+
+    /**
+     * Envoie le mail de confirmation de compte candidat (template Brevo 61).
+     * L'echec d'envoi ne bloque jamais la connexion.
+     */
+    private void envoyerMailConfirmationCandidat(Utilisateur utilisateur) {
+        String destinataire = utilisateur.getEmail();
+        if (!mailEnabled) {
+            if (stubMailbox == null || stubMailbox.isBlank()) {
+                log.warn("Mode DEV : mail de confirmation PRC non envoye pour {}", destinataire);
+                return;
+            }
+            destinataire = stubMailbox.trim();
+            log.info("Mode DEV : mail de confirmation PRC bouchonne vers {}", destinataire);
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("prenom", utilisateur.getPrenom());
+        params.put("nom", utilisateur.getNom());
+        try {
+            if (destinataire != null && !destinataire.isBlank()) {
+                emailService.sendTemplateEmail(destinataire, BREVO_TEMPLATE_CONFIRMATION_CANDIDAT, params);
+                log.info("Mail de confirmation PRC envoye a {}", destinataire);
+            }
+        } catch (Exception e) {
+            log.error("Erreur lors de l'envoi du mail de confirmation PRC a {}", destinataire, e);
+        }
     }
 
     /**

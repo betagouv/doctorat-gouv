@@ -15,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
@@ -93,6 +95,55 @@ public class InscriptionController {
 
     private boolean estSituationPartenaire(String situation) {
         return situation != null && SITUATIONS_PARTENARIAT.contains(situation);
+    }
+
+    @PostMapping(value = "/profil/completer", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> completerProfil(MultipartHttpServletRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getName() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Non authentifié"));
+        }
+        String userId = auth.getName();
+
+        String coordonneesJson = extraireCoordonnees(request);
+        if (coordonneesJson == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Les coordonnées sont obligatoires"));
+        }
+
+        InscriptionCompletRequest coordonnees;
+        try {
+            coordonnees = objectMapper.readValue(coordonneesJson, InscriptionCompletRequest.class);
+        } catch (IOException e) {
+            log.warn("Coordonnees JSON invalide", e);
+            return ResponseEntity.badRequest().body(Map.of("error", "Le format des coordonnées est invalide"));
+        }
+
+        Set<ConstraintViolation<InscriptionCompletRequest>> violations = validator.validate(coordonnees);
+        if (!violations.isEmpty()) {
+            String message = violations.stream()
+                    .map(ConstraintViolation::getMessage)
+                    .collect(Collectors.joining(" ; "));
+            return ResponseEntity.badRequest().body(Map.of("error", message));
+        }
+
+        MultipartFile cv = request.getFile("cv");
+        boolean partenaire = estSituationPartenaire(coordonnees.getSituation());
+        if (!partenaire && (cv == null || cv.isEmpty())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Le CV est obligatoire"));
+        }
+        if (!partenaire && !Boolean.TRUE.equals(coordonnees.getMasterConfirme())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "La confirmation du master est obligatoire"));
+        }
+
+        List<MultipartFile> pieces = request.getMultiFileMap().get("piecesComplementaires");
+
+        log.info("POST /api/profil/completer - userId: {}", userId);
+        try {
+            authService.completerProfil(userId, coordonnees, cv, pieces);
+            return ResponseEntity.ok(Map.of("message", "Profil complété avec succès"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     private String extraireCoordonnees(MultipartHttpServletRequest request) {

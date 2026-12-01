@@ -33,9 +33,13 @@ export class Connexion implements OnInit {
    * Projets Recherche Connect (OIDC). C'est une redirection navigateur
    * (jamais un appel HttpClient) : le backend enregistre le rôle en session
    * puis renvoie vers la mire PRC.
-   * Phase 1 : PRC cible les directeurs de thèse → rôle imposé DIRECTEUR_THESE.
+   * Le rôle est dérivé de l'onglet sélectionné : CANDIDAT pour le demandeur,
+   * DIRECTEUR_THESE pour la direction de thèse.
    */
-  readonly prcLoginUrl = `${environment.apiUrl}/prc/login?role=DIRECTEUR_THESE`;
+  get prcLoginUrl(): string {
+    const role = this.selectedRole === 'demandeur' ? 'CANDIDAT' : 'DIRECTEUR_THESE';
+    return `${environment.apiUrl}/prc/login?role=${role}`;
+  }
 
   /**
    * Indique si le bouton PRC est visible : actif *et* prêt (client OIDC découvert).

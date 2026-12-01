@@ -75,6 +75,29 @@ export class InscriptionCoordonnees implements OnInit {
 
     this.situation?.valueChanges.subscribe(() => this.majValidationMaster());
 
+    // Mode completion de profil (compte cree via PRC) : identite pre-remplie et verrouillee.
+    if (this.completionMode) {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.form.patchValue({
+          role: 'CANDIDAT',
+          nom: user.nom ?? '',
+          prenom: user.prenom ?? '',
+          email: user.email ?? '',
+        });
+        this.role?.disable();
+        this.nom?.disable();
+        this.prenom?.disable();
+        this.email?.disable();
+        this.motDePasse?.clearValidators();
+        this.confirmationMdp?.clearValidators();
+        this.motDePasse?.updateValueAndValidity();
+        this.confirmationMdp?.updateValueAndValidity();
+        this.motDePasse?.setValue('');
+        this.confirmationMdp?.setValue('');
+      }
+    }
+
     // PRC est optionnel : bouton actif seulement si le backend confirme
     // a la fois actif (issuer defini) et ready (client OIDC decouvert).
     this.http.get<{ actif: boolean; ready: boolean; endSessionEndpoint: string | null }>(`${environment.apiUrl}/prc/statut`).subscribe({
@@ -86,6 +109,11 @@ export class InscriptionCoordonnees implements OnInit {
       },
       error: () => (this.prcDisponible = false),
     });
+  }
+
+  get completionMode(): boolean {
+    const user = this.authService.currentUser();
+    return !!user && user.role === 'CANDIDAT' && this.authService.isLoggedIn();
   }
 
   get role() { return this.form.get('role'); }
@@ -165,7 +193,7 @@ export class InscriptionCoordonnees implements OnInit {
       return;
     }
 
-    const value = this.form.value;
+    const value = this.form.getRawValue();
 
     if (this.isDirecteur) {
       this.inscrireDirecteur(value);

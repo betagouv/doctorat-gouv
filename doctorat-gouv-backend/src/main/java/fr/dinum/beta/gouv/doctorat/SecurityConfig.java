@@ -85,6 +85,7 @@ public class SecurityConfig {
                 // API protégées (JWT requis + rôle)
                 .requestMatchers("/api/me").authenticated()
                 .requestMatchers("/api/candidat/**").hasRole("CANDIDAT")
+                .requestMatchers("/api/profil/completer").hasRole("CANDIDAT")
                 .requestMatchers("/api/directeur-these/**").hasRole("DIRECTEUR_THESE")
                 .requestMatchers("/api/deconnexion").authenticated()
                 .requestMatchers("/api/fichiers/**").authenticated()

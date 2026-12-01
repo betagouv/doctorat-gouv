@@ -27,8 +27,8 @@
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-          <!-- Sélection du rôle -->
-          <fieldset class="fr-fieldset fr-mb-3w">
+          <!-- Sélection du rôle (masquée en mode completion de profil) -->
+          <fieldset class="fr-fieldset fr-mb-3w" *ngIf="!completionMode">
             <legend class="fr-label">
               {{ 'INSCRIPTION.ROLE_QUESTION' | translate }} <span class="required-star">*</span>
             </legend>

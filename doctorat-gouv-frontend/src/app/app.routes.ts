@@ -20,6 +20,7 @@ import { DemandeDirecteurThese } from './espace-directeur-these/demande-directeu
 import { OffreEncadrement } from './offre-encadrement/offre-encadrement';
 import { inscriptionGuard } from './inscription/inscription.guard';
 import { authGuard } from './guards/auth.guard';
+import { profilCompletGuard } from './guards/profil-complet.guard';
 
 export const routes: Routes = [
   { path: '', component: Search },
@@ -34,9 +35,9 @@ export const routes: Routes = [
   { path: 'inscription/documents', component: InscriptionDocuments, canActivate: [inscriptionGuard] },
   { path: 'inscription/terminee', component: InscriptionTerminee },
   { path: 'espace-candidat', component: EspaceCandidat, canActivate: [authGuard] },
-  { path: 'tableau-de-bord-candidat', component: TableauDeBordCandidat, canActivate: [authGuard] },
-  { path: 'demande-candidat', component: DemandeCandidatComponent, canActivate: [authGuard] },
-  { path: 'demande-mise-en-relation', component: DemandeMiseEnRelation, canActivate: [authGuard] },
+  { path: 'tableau-de-bord-candidat', component: TableauDeBordCandidat, canActivate: [authGuard, profilCompletGuard] },
+  { path: 'demande-candidat', component: DemandeCandidatComponent, canActivate: [authGuard, profilCompletGuard] },
+  { path: 'demande-mise-en-relation', component: DemandeMiseEnRelation, canActivate: [authGuard, profilCompletGuard] },
   { path: 'espace-directeur-these', component: EspaceDirecteurThese, canActivate: [authGuard] },
   { path: 'tableau-de-bord-directeur-these', component: TableauDeBordDirecteurThese, canActivate: [authGuard] },
   { path: 'mes-sujets-directeur-these', component: MesSujetsDirecteurThese, canActivate: [authGuard] },

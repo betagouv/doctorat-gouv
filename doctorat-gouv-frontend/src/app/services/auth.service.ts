@@ -67,6 +67,10 @@ export class AuthService {
     );
   }
 
+  completerProfil(formData: FormData): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/profil/completer`, formData);
+  }
+
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
