@@ -19,6 +19,7 @@ import fr.dinum.beta.gouv.doctorat.entity.Utilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.RoleUtilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.SourceAuth;
 import fr.dinum.beta.gouv.doctorat.exception.PrcAccountException;
+import fr.dinum.beta.gouv.doctorat.exception.PrcRoleMismatchException;
 import fr.dinum.beta.gouv.doctorat.exception.PrcNotInvitedException;
 import fr.dinum.beta.gouv.doctorat.repository.InvitationDirecteurTheseRepository;
 import fr.dinum.beta.gouv.doctorat.repository.UtilisateurRepository;
@@ -182,6 +183,10 @@ public class PrcAccountService {
         Optional<Utilisateur> parSub = utilisateurRepository.findByPrcSub(sub);
         if (parSub.isPresent()) {
             Utilisateur utilisateur = parSub.get();
+            if (role != null && utilisateur.getRole() != role) {
+                throw new PrcRoleMismatchException(
+                        "Role du compte (" + utilisateur.getRole() + ") different du role demande (" + role + ")");
+            }
             majIdentite(utilisateur, email, prenom, nom, personId);
             log.info("Connexion PRC : compte {} retrouve par prcSub (role conserve : {})",
                     utilisateur.getId(), utilisateur.getRole());
@@ -195,6 +200,10 @@ public class PrcAccountService {
         Optional<Utilisateur> parEmail = utilisateurRepository.findByEmailIgnoreCaseAndTrim(email);
         if (parEmail.isPresent()) {
             Utilisateur utilisateur = parEmail.get();
+            if (role != null && utilisateur.getRole() != role) {
+                throw new PrcRoleMismatchException(
+                        "Role du compte (" + utilisateur.getRole() + ") different du role demande (" + role + ")");
+            }
             if (!Boolean.TRUE.equals(utilisateur.getEmailVerified())) {
                 throw new PrcAccountException("Compte local existant avec cet email mais email non verifie : "
                         + "liaison refusee. Connectez-vous avec votre mot de passe puis liez PRC depuis votre profil.");

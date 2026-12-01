@@ -33,6 +33,8 @@
     "ERROR_SERVICE_TEMPORARILY_UNAVAILABLE": "Service temporairement indisponible. Veuillez réessayer.",
     "PRC_NON_INVITE_TITLE": "Accès réservé aux directeurs de thèse invités",
     "PRC_NON_INVITE_DETAIL": "Actuellement, l’inscription et la connexion à la plateforme pour les directeurs de thèse ne sont ouvertes que sur invitation. Si vous êtes concerné, utilisez le lien reçu par e-mail ; sinon, contactez la plateforme.",
+    "PRC_ROLE_MISMATCH_TITLE": "Profil incohérent avec votre compte",
+    "PRC_ROLE_MISMATCH_DETAIL": "Le profil sélectionné ne correspond pas à votre compte. Veuillez choisir l'onglet adapté à votre profil (Demandeur ou Direction de thèse) puis réessayer.",
     "PRC_DESCRIPTION": "Projets Recherche Connect est le service d'authentification unique du portail des appels à projets de recherche, édité par l'ANR. Il permet de vous identifier sans mot de passe.",
     "SEPARATOR_OU": "ou",
     "MANUAL_TITLE": "Connectez-vous manuellement",

@@ -55,6 +55,7 @@ export class Connexion implements OnInit {
   /** Message d'erreur affiché si le backend indique que PRC n'est pas prêt. */
   prcErreur = false;
   prcNonInvite = false;
+  prcRoleMismatch = false;
 
   constructor(
     private fb: FormBuilder,
@@ -80,6 +81,7 @@ export class Connexion implements OnInit {
     // Retour d'authentification PRC en échec (SecurityConfig renvoie vers /connexion?erreur=prc)
     this.prcErreur = this.route.snapshot.queryParams['erreur'] === 'prc';
     this.prcNonInvite = this.route.snapshot.queryParams['erreur'] === 'prc_non_invite';
+    this.prcRoleMismatch = this.route.snapshot.queryParams['erreur'] === 'prc_role_mismatch';
 
     // PRC est optionnel : on n'affiche le bouton que si le backend confirme à la fois actif *et* prêt.
     this.http.get<{ actif: boolean; ready: boolean; endSessionEndpoint: string | null }>(`${environment.apiUrl}/prc/statut`).subscribe({

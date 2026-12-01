@@ -27,6 +27,11 @@
           <p>{{ 'CONNEXION.PRC_NON_INVITE_DETAIL' | translate }}</p>
         </div>
 
+        <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcRoleMismatch">
+          <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_ROLE_MISMATCH_TITLE' | translate }}</h3>
+          <p>{{ 'CONNEXION.PRC_ROLE_MISMATCH_DETAIL' | translate }}</p>
+        </div>
+
         <!-- Onglets : Demandeur / Direction de thèse -->
         <p class="fr-text--sm fr-mb-1w">{{ 'CONNEXION.QUI_ETES_VOUS' | translate }}</p>
         <div class="connexion-tabs" role="tablist" aria-label="{{ 'CONNEXION.QUI_ETES_VOUS' | translate }}">

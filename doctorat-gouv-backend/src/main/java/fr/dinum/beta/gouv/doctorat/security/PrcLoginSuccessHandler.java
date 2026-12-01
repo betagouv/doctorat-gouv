@@ -17,6 +17,7 @@ import fr.dinum.beta.gouv.doctorat.entity.Utilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.RoleUtilisateur;
 import fr.dinum.beta.gouv.doctorat.exception.PrcAccountException;
 import fr.dinum.beta.gouv.doctorat.exception.PrcNotInvitedException;
+import fr.dinum.beta.gouv.doctorat.exception.PrcRoleMismatchException;
 import fr.dinum.beta.gouv.doctorat.service.AuthService;
 import fr.dinum.beta.gouv.doctorat.service.PrcAccountService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -100,6 +101,11 @@ public class PrcLoginSuccessHandler implements AuthenticationSuccessHandler {
         } catch (PrcNotInvitedException e) {
             log.warn("Connexion PRC refusee (DT non invite) : {}", e.getMessage());
             response.sendRedirect(frontendBaseUrl + "/connexion?erreur=prc_non_invite");
+            return;
+
+        } catch (PrcRoleMismatchException e) {
+            log.warn("Connexion PRC refusee (role incoherent avec le compte) : {}", e.getMessage());
+            response.sendRedirect(frontendBaseUrl + "/connexion?erreur=prc_role_mismatch");
             return;
 
         } catch (PrcAccountException e) {

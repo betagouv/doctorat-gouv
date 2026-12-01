@@ -33,6 +33,8 @@
     "ERROR_SERVICE_TEMPORARILY_UNAVAILABLE": "Service temporarily unavailable. Please try again.",
     "PRC_NON_INVITE_TITLE": "Access reserved for invited thesis supervisors",
     "PRC_NON_INVITE_DETAIL": "Currently, registration and login to the platform for thesis supervisors are by invitation only. If you are concerned, use the link received by email; otherwise, contact the platform.",
+    "PRC_ROLE_MISMATCH_TITLE": "Profile mismatch with your account",
+    "PRC_ROLE_MISMATCH_DETAIL": "The selected profile does not match your account. Please choose the tab matching your profile (Applicant or Thesis supervisor) and try again.",
     "PRC_DESCRIPTION": "Projets Recherche Connect is the single sign-on service for the research call-for-projects portal, operated by the French National Research Agency (ANR). It lets you sign in without a password.",
     "SEPARATOR_OU": "or",
     "MANUAL_TITLE": "Log in manually",
