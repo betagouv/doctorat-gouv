@@ -10,6 +10,7 @@
     "PRC_BUTTON_LINE2": "Projets Recherche Connect",
     "PRC_HELP": "Qu'est-ce que Projets Recherche Connect ?",
     "QUI_ETES_VOUS": "Qui êtes-vous ?",
+    "SELECT_ROLE_PROMPT": "Veuillez d'abord sélectionner votre profil (Demandeur ou Direction de thèse) pour vous connecter.",
     "ROLE_DEMANDEUR": "Demandeur",
     "ROLE_DEMANDEUR_DESC": "Vous souhaitez être mis en relation avec un chercheur ou une chercheuse : vous devrez compléter votre profil et fournir les documents demandés pour accéder aux fonctionnalités de votre espace sur doctorat.gouv.fr.",
     "ROLE_DIRECTEUR": "Direction de thèse",

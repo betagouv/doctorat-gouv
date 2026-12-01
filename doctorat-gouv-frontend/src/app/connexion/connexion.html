@@ -55,35 +55,40 @@
           {{ selectedRole === 'demandeur' ? ('CONNEXION.ROLE_DEMANDEUR_DESC' | translate) : ('CONNEXION.ROLE_DIRECTEUR_DESC' | translate) }}
         </p>
 
+        <!-- Message générique si aucun profil sélectionné -->
+        <p class="fr-text--sm fr-mb-3w connexion-desc" *ngIf="!selectedRole">
+          {{ 'CONNEXION.SELECT_ROLE_PROMPT' | translate }}
+        </p>
+
+        <!-- Bouton PRC (toujours visible ; grisé tant qu'aucun profil n'est sélectionné) -->
+        <a [attr.href]="(prcDisponible && selectedRole) ? prcLoginUrl : null"
+           [attr.aria-disabled]="!(prcDisponible && selectedRole)"
+           [attr.aria-label]="'CONNEXION.PRC_BUTTON' | translate"
+           [class.prc-disabled]="!(prcDisponible && selectedRole)"
+           class="login-sso-btn">
+          <span class="sso-icon fr-icon-external-link-line" aria-hidden="true"></span>
+          <span class="sso-text">
+            <span class="sso-text-line1">{{ 'CONNEXION.PRC_BUTTON_LINE1' | translate }}</span>
+            <span class="sso-text-line2">{{ 'CONNEXION.PRC_BUTTON_LINE2' | translate }}</span>
+          </span>
+        </a>
+        <p class="fr-mt-1w">
+          <a href="https://info.projetsrechercheconnect.fr/" class="fr-link fr-text--sm" target="_blank" rel="noopener">{{ 'CONNEXION.PRC_HELP' | translate }}</a>
+        </p>
+
+        <!-- Séparateur "OU" (uniquement si un profil est sélectionné) -->
+        <div class="separator-ou fr-mt-3w fr-mb-3w" *ngIf="selectedRole">
+          <hr class="fr-hr">
+          <span class="fr-text--sm fr-text--italic">{{ 'CONNEXION.SEPARATOR_OU' | translate }}</span>
+          <hr class="fr-hr">
+        </div>
+
         <!-- ======== Demandeur : PRC + connexion manuelle ======== -->
         <ng-container *ngIf="selectedRole === 'demandeur'">
           <!-- Bandeau d'erreur si le retour PRC a échoué -->
           <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcErreur">
             <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_ERROR_TITLE' | translate }}</h3>
             <p>{{ 'CONNEXION.PRC_ERROR_DETAIL' | translate }}</p>
-          </div>
-
-          <!-- Bouton PRC -->
-          <a [attr.href]="prcDisponible ? prcLoginUrl : null"
-             [attr.aria-disabled]="!prcDisponible"
-             [attr.aria-label]="'CONNEXION.PRC_BUTTON' | translate"
-             [class.prc-disabled]="!prcDisponible"
-             class="login-sso-btn">
-            <span class="sso-icon fr-icon-external-link-line" aria-hidden="true"></span>
-            <span class="sso-text">
-              <span class="sso-text-line1">{{ 'CONNEXION.PRC_BUTTON_LINE1' | translate }}</span>
-              <span class="sso-text-line2">{{ 'CONNEXION.PRC_BUTTON_LINE2' | translate }}</span>
-            </span>
-          </a>
-          <p class="fr-mt-1w">
-            <a href="https://info.projetsrechercheconnect.fr/" class="fr-link fr-text--sm" target="_blank" rel="noopener">{{ 'CONNEXION.PRC_HELP' | translate }}</a>
-          </p>
-
-          <!-- Séparateur "OU" -->
-          <div class="separator-ou fr-mt-3w fr-mb-3w">
-            <hr class="fr-hr">
-            <span class="fr-text--sm fr-text--italic">{{ 'CONNEXION.SEPARATOR_OU' | translate }}</span>
-            <hr class="fr-hr">
           </div>
 
           <h3 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'CONNEXION.MANUAL_TITLE' | translate }}</h3>
@@ -179,29 +184,6 @@
           <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcNonInvite">
             <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_NON_INVITE_TITLE' | translate }}</h3>
             <p>{{ 'CONNEXION.PRC_NON_INVITE_DETAIL' | translate }}</p>
-          </div>
-
-          <!-- Bouton PRC -->
-          <a [attr.href]="prcDisponible ? prcLoginUrl : null"
-             [attr.aria-disabled]="!prcDisponible"
-             [attr.aria-label]="'CONNEXION.PRC_BUTTON' | translate"
-             [class.prc-disabled]="!prcDisponible"
-             class="login-sso-btn">
-            <span class="sso-icon fr-icon-external-link-line" aria-hidden="true"></span>
-            <span class="sso-text">
-              <span class="sso-text-line1">{{ 'CONNEXION.PRC_BUTTON_LINE1' | translate }}</span>
-              <span class="sso-text-line2">{{ 'CONNEXION.PRC_BUTTON_LINE2' | translate }}</span>
-            </span>
-          </a>
-          <p class="fr-mt-1w">
-            <a href="https://info.projetsrechercheconnect.fr/" class="fr-link fr-text--sm" target="_blank" rel="noopener">{{ 'CONNEXION.PRC_HELP' | translate }}</a>
-          </p>
-
-          <!-- Séparateur "OU" -->
-          <div class="separator-ou fr-mt-3w fr-mb-3w">
-            <hr class="fr-hr">
-            <span class="fr-text--sm fr-text--italic">{{ 'CONNEXION.SEPARATOR_OU' | translate }}</span>
-            <hr class="fr-hr">
           </div>
 
           <!-- Connexion manuelle -->
