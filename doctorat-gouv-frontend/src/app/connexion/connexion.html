@@ -85,12 +85,6 @@
 
         <!-- ======== Demandeur : PRC + connexion manuelle ======== -->
         <ng-container *ngIf="selectedRole === 'demandeur'">
-          <!-- Bandeau d'erreur si le retour PRC a échoué -->
-          <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcErreur">
-            <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_ERROR_TITLE' | translate }}</h3>
-            <p>{{ 'CONNEXION.PRC_ERROR_DETAIL' | translate }}</p>
-          </div>
-
           <h3 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'CONNEXION.MANUAL_TITLE' | translate }}</h3>
           <p class="fr-text--sm fr-mb-2w">{{ 'CONNEXION.REQUIRED_FIELDS_NOTE' | translate }}</p>
 
@@ -175,17 +169,6 @@
 
         <!-- ======== Directeur de thèse : PRC + connexion manuelle ======== -->
         <ng-container *ngIf="selectedRole === 'directeur'">
-          <!-- Bandeau d'erreur si le retour PRC a échoué -->
-          <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcErreur">
-            <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_ERROR_TITLE' | translate }}</h3>
-            <p>{{ 'CONNEXION.PRC_ERROR_DETAIL' | translate }}</p>
-          </div>
-
-          <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="prcNonInvite">
-            <h3 class="fr-alert__title">{{ 'CONNEXION.PRC_NON_INVITE_TITLE' | translate }}</h3>
-            <p>{{ 'CONNEXION.PRC_NON_INVITE_DETAIL' | translate }}</p>
-          </div>
-
           <!-- Connexion manuelle -->
           <h3 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'CONNEXION.MANUAL_TITLE' | translate }}</h3>
           <p class="fr-text--sm fr-mb-2w">{{ 'CONNEXION.REQUIRED_FIELDS_NOTE' | translate }}</p>
