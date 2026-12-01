@@ -23,7 +23,7 @@ export class Connexion implements OnInit {
   isSubmitting = false;
 
   /** Rôle choisi sur la page de connexion (aucun par défaut : choix explicite). */
-  selectedRole: 'demandeur' | 'directeur' | null = 'demandeur';
+  selectedRole: 'demandeur' | 'directeur' | null = null;
 
   /** Affichage ancien (PRC + formulaire simultanés) pour comparaison en recette. */
   affichageAncien = false;
