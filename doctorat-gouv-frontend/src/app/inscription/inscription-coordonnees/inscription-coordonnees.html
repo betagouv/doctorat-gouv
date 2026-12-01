@@ -174,7 +174,7 @@
           </div>
 
           <!-- Mot de passe -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && !completionMode" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
             <label class="fr-label" for="motDePasse">
               {{ 'INSCRIPTION.FIELD_PASSWORD' | translate }} <span class="required-star">*</span>
             </label>
@@ -195,7 +195,7 @@
           </div>
 
           <!-- Confirmation mot de passe -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur"
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && !completionMode"
                [class.fr-input-group--error]="(confirmationMdp?.invalid && confirmationMdp?.touched) || (form.errors?.['passwordMismatch'] && confirmationMdp?.touched)">
             <label class="fr-label" for="confirmationMdp">
               {{ 'INSCRIPTION.FIELD_CONFIRM_PASSWORD' | translate }} <span class="required-star">*</span>

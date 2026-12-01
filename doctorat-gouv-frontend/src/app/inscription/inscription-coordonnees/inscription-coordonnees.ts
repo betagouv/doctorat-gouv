@@ -212,7 +212,7 @@ export class InscriptionCoordonnees implements OnInit {
       situation: value.situation,
       email: value.email,
       telephone: value.telephone || undefined,
-      motDePasse: value.motDePasse,
+      motDePasse: this.completionMode ? undefined : value.motDePasse,
       masterConfirme: value.masterConfirme,
     };
 
