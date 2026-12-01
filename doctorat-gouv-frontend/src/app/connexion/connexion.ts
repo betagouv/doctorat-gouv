@@ -28,6 +28,9 @@ export class Connexion implements OnInit {
   /** Affiche la connexion manuelle pour le demandeur (masquée pour le moment, conservée pour réactivation future). */
   afficherConnexionManuelleDemandeur = false;
 
+  /** Affiche la connexion manuelle pour le directeur de thèse (masquée pour le moment, conservée pour réactivation future). */
+  afficherConnexionManuelleDirecteur = false;
+
   /** Affichage ancien (PRC + formulaire simultanés) pour comparaison en recette. */
   affichageAncien = false;
 

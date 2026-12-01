@@ -77,7 +77,7 @@
         </p>
 
         <!-- Séparateur "OU" (uniquement si un formulaire manuel est affiché) -->
-        <div class="separator-ou fr-mt-3w fr-mb-3w" *ngIf="selectedRole === 'directeur' || (selectedRole === 'demandeur' && afficherConnexionManuelleDemandeur)">
+        <div class="separator-ou fr-mt-3w fr-mb-3w" *ngIf="(selectedRole === 'directeur' && afficherConnexionManuelleDirecteur) || (selectedRole === 'demandeur' && afficherConnexionManuelleDemandeur)">
           <hr class="fr-hr">
           <span class="fr-text--sm fr-text--italic">{{ 'CONNEXION.SEPARATOR_OU' | translate }}</span>
           <hr class="fr-hr">
@@ -168,7 +168,7 @@
         </ng-container>
 
         <!-- ======== Directeur de thèse : PRC + connexion manuelle ======== -->
-        <ng-container *ngIf="selectedRole === 'directeur'">
+        <ng-container *ngIf="selectedRole === 'directeur' && afficherConnexionManuelleDirecteur">
           <!-- Connexion manuelle -->
           <h3 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'CONNEXION.MANUAL_TITLE' | translate }}</h3>
           <p class="fr-text--sm fr-mb-2w">{{ 'CONNEXION.REQUIRED_FIELDS_NOTE' | translate }}</p>
