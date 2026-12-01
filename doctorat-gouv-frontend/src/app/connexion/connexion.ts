@@ -25,6 +25,9 @@ export class Connexion implements OnInit {
   /** Rôle choisi sur la page de connexion (aucun par défaut : choix explicite). */
   selectedRole: 'demandeur' | 'directeur' | null = null;
 
+  /** Affiche la connexion manuelle pour le demandeur (masquée pour le moment, conservée pour réactivation future). */
+  afficherConnexionManuelleDemandeur = false;
+
   /** Affichage ancien (PRC + formulaire simultanés) pour comparaison en recette. */
   affichageAncien = false;
 
