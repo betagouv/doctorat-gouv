@@ -10,7 +10,7 @@
     "PRC_BUTTON_LINE2": "Projets Recherche Connect",
     "PRC_HELP": "What is Projets Recherche Connect?",
     "QUI_ETES_VOUS": "Who are you?",
-    "SELECT_ROLE_PROMPT": "Please select your profile (Applicant or Thesis supervisor) first to log in.",
+    "SELECT_ROLE_PROMPT": "Please select your profile (Applicant or Thesis supervisor) first to log in, or create an account.",
     "ROLE_DEMANDEUR": "Applicant",
     "ROLE_DEMANDEUR_DESC": "You want to be put in touch with a researcher: you will need to complete your profile and provide the requested documents to access the features of your space on doctorat.gouv.fr.",
     "ROLE_DIRECTEUR": "Thesis supervisor",
