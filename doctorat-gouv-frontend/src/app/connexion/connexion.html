@@ -6,7 +6,6 @@
       <div class="presentation-content">
         <h1>La plateforme nationale du doctorat</h1>
         <p class="presentation-subtitle" [innerHTML]="'De la définition du sujet de recherche<br>à la poursuite de carrière'"></p>
-
       </div>
     </div>
 
@@ -14,6 +13,7 @@
     <div class="fr-col-12 fr-col-lg-6 login-column">
       <div class="login-card">
 
+        <div class="login-card__main">
         <h2 class="fr-text--bold fr-text--lg fr-mb-2w">{{ 'CONNEXION.LOGIN_TITLE' | translate }}</h2>
 
         <!-- Bandeau d'erreur si le retour PRC a échoué -->
@@ -86,6 +86,8 @@
           <hr class="fr-hr">
           <span class="fr-text--sm fr-text--italic">{{ 'CONNEXION.SEPARATOR_OU' | translate }}</span>
           <hr class="fr-hr">
+        </div>
+
         </div>
 
         <!-- ======== Demandeur : PRC + connexion manuelle ======== -->
@@ -246,6 +248,18 @@
             </button>
           </form>
         </ng-container>
+
+        <div class="login-card__spacer"></div>
+
+        <!-- Créer un compte -->
+        <div class="create-account-block fr-mt-3w">
+          <h3 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'CONNEXION.NO_ACCOUNT' | translate }}</h3>
+          <p class="fr-text--sm fr-mb-2w">{{ 'CONNEXION.CREATE_ACCOUNT_DESCRIPTION' | translate }}</p>
+          <a routerLink="/inscription"
+             class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-account-line">
+            {{ 'CONNEXION.CREATE_ACCOUNT' | translate }}
+          </a>
+        </div>
 
       </div>
     </div>

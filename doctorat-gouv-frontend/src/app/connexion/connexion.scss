@@ -166,11 +166,22 @@
   justify-content: center;
   padding: 3rem 2rem 3rem 4rem;
   background-color: #fff;
+  position: relative;
 }
 
 .login-card {
   width: 100%;
   max-width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card__main {
+  /* contenu haut, pas de flex pour rester en haut */
+}
+
+.login-card__spacer {
   flex: 1;
 }
 
