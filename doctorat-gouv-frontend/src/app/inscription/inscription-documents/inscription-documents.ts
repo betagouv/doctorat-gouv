@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
@@ -26,7 +26,7 @@ interface PieceSelectionnee {
 @Component({
   selector: 'app-inscription-documents',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, RouterLink],
   templateUrl: './inscription-documents.html',
   styleUrl: './inscription-documents.scss',
 })

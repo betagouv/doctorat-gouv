@@ -151,13 +151,19 @@
           {{ globalError }}
         </div>
 
-        <!-- Bouton Continuer -->
-        <button type="button"
-                class="fr-btn fr-btn--primary fr-btn--icon-right fr-icon-arrow-right-line fr-mt-3w"
-                [disabled]="!formulaireValide || isSubmitting"
-                (click)="onSubmit()">
-          {{ 'INSCRIPTION.BTN_CONTINUER' | translate }}
-        </button>
+        <!-- Boutons : Retour + Continuer -->
+        <div class="doc-actions">
+          <a routerLink="/inscription/coordonnees"
+             class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-arrow-left-line">
+            {{ 'INSCRIPTION.STEP2_BACK_STEP1' | translate }}
+          </a>
+          <button type="button"
+                  class="fr-btn fr-btn--primary fr-btn--icon-right fr-icon-arrow-right-line"
+                  [disabled]="!formulaireValide || isSubmitting"
+                  (click)="onSubmit()">
+            {{ 'INSCRIPTION.BTN_CONTINUER' | translate }}
+          </button>
+        </div>
 
       </div>
     </div>

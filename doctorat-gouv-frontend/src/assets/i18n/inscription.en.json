@@ -55,6 +55,7 @@
     "STEP1_GO_LOGIN": "Log in",
     "STEP2_TITLE": "Complete your profile",
     "STEP2_INTRO_2": "Fields marked with * are required.",
+    "STEP2_BACK_STEP1": "Back to step 1 (details)",
     "FIELD_CV": "Curriculum vitae (CV)",
     "CV_HELP": "PDF format only. Maximum size: 1 MB. Single file.",
     "FIELD_PIECES": "Supporting document",

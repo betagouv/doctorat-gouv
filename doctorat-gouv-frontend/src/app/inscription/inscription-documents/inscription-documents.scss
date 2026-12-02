@@ -2,6 +2,22 @@
   display: block;
 }
 
+/* Boutons Retour / Continuer de l'etape 2 */
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+/* Les boutons ne se tronquent jamais : largeur minimale = contenu. */
+.doc-actions > * {
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
 /* Liste des pièces sélectionnées */
 .file-list {
   list-style: none;

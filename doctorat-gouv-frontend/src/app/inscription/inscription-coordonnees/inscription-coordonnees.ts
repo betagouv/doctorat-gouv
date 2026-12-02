@@ -96,6 +96,27 @@ export class InscriptionCoordonnees implements OnInit {
         this.motDePasse?.setValue('');
         this.confirmationMdp?.setValue('');
       }
+    } else {
+      // Retour depuis l'etape 2 : restaure les champs deja saisis (etat conserve dans le store).
+      const enregistre = this.store.coordonnees();
+      if (enregistre) {
+        this.form.patchValue({
+          role: enregistre.role ?? 'CANDIDAT',
+          demarche: enregistre.demarche,
+          nom: enregistre.nom,
+          prenom: enregistre.prenom,
+          civilite: enregistre.civilite ?? '',
+          situation: enregistre.situation ?? '',
+          email: enregistre.email,
+          telephone: enregistre.telephone ?? '',
+          motDePasse: enregistre.motDePasse ?? '',
+          confirmationMdp: enregistre.motDePasse ?? '',
+          masterConfirme: enregistre.masterConfirme ?? false,
+        });
+        if (this.role?.value === 'DIRECTEUR_THESE') {
+          this.onRoleChange();
+        }
+      }
     }
 
     // PRC est optionnel : bouton actif seulement si le backend confirme
