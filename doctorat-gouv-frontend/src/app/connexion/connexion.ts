@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, FormGroup, Validators } from '@angular/forms';
@@ -15,12 +16,13 @@ import { environment } from '../../environments/environment';
   templateUrl: './connexion.html',
   styleUrl: './connexion.scss',
 })
-export class Connexion implements OnInit {
+export class Connexion implements OnInit, OnDestroy {
 
   loginForm: FormGroup;
   showPassword = false;
   globalError: string | null = null;
   isSubmitting = false;
+  private langChangeSub?: Subscription;
 
   /** Rôle choisi sur la page de connexion (aucun par défaut : choix explicite). */
   selectedRole: 'demandeur' | 'directeur' | null = null;
@@ -74,9 +76,12 @@ export class Connexion implements OnInit {
   }
 
   ngOnInit(): void {
-    this.titleService.setTitle(this.translate.instant('CONNEXION.META_TITLE'));
-
-    this.metaService.updateTag({ name: 'description', content: this.translate.instant('CONNEXION.META_DESCRIPTION') });
+    const applyTitle = () => {
+      this.titleService.setTitle(this.translate.instant('CONNEXION.META_TITLE'));
+      this.metaService.updateTag({ name: 'description', content: this.translate.instant('CONNEXION.META_DESCRIPTION') });
+    };
+    applyTitle();
+    this.langChangeSub = this.translate.onLangChange.subscribe(() => applyTitle());
 
     // Retour d'authentification PRC en échec (SecurityConfig renvoie vers /connexion?erreur=prc)
     this.prcErreur = this.route.snapshot.queryParams['erreur'] === 'prc';
@@ -171,5 +176,9 @@ export class Connexion implements OnInit {
         }
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.langChangeSub?.unsubscribe();
   }
 }
