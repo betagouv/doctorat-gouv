@@ -76,9 +76,19 @@
 	    <span class="fr-icon-arrow-go-back-line" aria-hidden="true"></span>
 	    {{ 'HEADER.BACK_TO_SITE' | translate }}
 	  </a>
-	  <button *ngIf="authService.isLoggedIn()" (click)="logout()" class="fr-btn fr-btn--secondary fr-mr-2w header-login-btn">
-	    {{ 'HEADER.SE_DECONNECTER' | translate }}
-	  </button>
+	  <div *ngIf="authService.isLoggedIn()" class="header-user-wrapper">
+	    <button (click)="toggleUserMenu($event)" class="fr-btn fr-btn--secondary fr-mr-2w header-login-btn header-user-btn">
+	      <span class="fr-icon-user-line" aria-hidden="true"></span>
+	      <span class="header-user-btn__name">{{ userFullName }}</span>
+	      <span class="fr-icon-arrow-down-s-line header-user-btn__arrow" aria-hidden="true"></span>
+	    </button>
+	    <div class="fr-collapse header-user-menu" [class.fr-collapse--expanded]="userMenuOpen">
+	      <button type="button" class="header-user-menu__item" (click)="logout(); userMenuOpen = false">
+	        <span class="fr-icon-logout-box-r-line" aria-hidden="true"></span>
+	        {{ 'HEADER.SE_DECONNECTER' | translate }}
+	      </button>
+	    </div>
+	  </div>
 
 	  <div class="fr-translate" [class.fr-translate--expanded]="langMenuOpen">
 	    

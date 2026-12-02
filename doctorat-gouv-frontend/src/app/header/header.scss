@@ -67,6 +67,71 @@
   white-space: nowrap;
 }
 
+/* Bouton utilisateur connecté */
+.header-user-wrapper {
+  position: relative;
+}
+
+.header-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: #000091;
+  background: transparent;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  box-shadow: none !important;
+}
+
+.header-user-btn .fr-icon {
+  font-size: 1.125rem;
+}
+
+.header-user-btn__name {
+  line-height: 1;
+}
+
+.header-user-btn__arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Menu utilisateur : sans bordure, style DSFR */
+.header-user-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 220px;
+  background: white;
+  border: none;
+  border-radius: 0 0 4px 4px;
+  padding: 0.5rem 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+}
+
+.header-user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  color: #000091;
+  cursor: pointer;
+  text-align: left;
+}
+
+.header-user-menu__item:hover {
+  background: #f5f5fe;
+}
+
 /* Lien "Retour au site" (sans bordure) */
 .header-back-link {
   --external-link-content: none;

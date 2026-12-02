@@ -24,6 +24,7 @@ export class Header implements AfterViewInit {
   currentLang: 'fr' | 'en' = (localStorage.getItem('lang') as 'fr' | 'en') || 'fr';
   langMenuOpen = false;
   langMenuOpenMobile = false;
+  userMenuOpen = false;
 
 
   constructor(private i18n: I18nService, public authService: AuthService, private router: Router) { }
@@ -78,9 +79,20 @@ export class Header implements AfterViewInit {
     this.langMenuOpen = !this.langMenuOpen;
   }
 
+  toggleUserMenu(event: MouseEvent) {
+    event.stopPropagation();
+    this.userMenuOpen = !this.userMenuOpen;
+  }
+
+  get userFullName(): string {
+    const u = this.authService.currentUser();
+    return u ? `${u.prenom} ${u.nom}`.toUpperCase() : '';
+  }
+
   @HostListener('document:click')
   closeMenu() {
     this.langMenuOpen = false;
+    this.userMenuOpen = false;
   }
 
 
