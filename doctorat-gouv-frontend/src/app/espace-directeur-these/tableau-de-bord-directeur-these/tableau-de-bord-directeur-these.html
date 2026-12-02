@@ -110,6 +110,13 @@
                   <span class="tdb-card__tag">Sujets de thèse</span>
                   <span class="tdb-card__date">Candidature le {{ formatDateCandidature(demande.dateDemande) }}</span>
                 </p>
+                <div class="tdb-card__actions">
+                  <button type="button" class="tdb-card__archive" aria-label="Archiver" title="Archiver"
+                          (click)="archiver(demande, $event)"
+                          [disabled]="archivageEnCours.has(demande.id)">
+                    <span class="fr-icon-archive-line" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
             </a>
           </div>
@@ -146,6 +153,13 @@
                     {{ demande.nbMessagesNonLus }} nouveau{{ demande.nbMessagesNonLus > 1 ? 'x' : '' }} message{{ demande.nbMessagesNonLus > 1 ? 's' : '' }}
                   </span>
                 </p>
+                <div class="tdb-card__actions">
+                  <button type="button" class="tdb-card__archive" aria-label="Archiver" title="Archiver"
+                          (click)="archiver(demande, $event)"
+                          [disabled]="archivageEnCours.has(demande.id)">
+                    <span class="fr-icon-archive-line" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
             </a>
           </div>
@@ -173,6 +187,13 @@
                 <p class="tdb-card__footer">
                   <span class="tdb-card__date">Candidature le {{ formatDateCandidature(demande.dateDemande) }}</span>
                 </p>
+                <div class="tdb-card__actions">
+                  <button type="button" class="tdb-card__archive" aria-label="Désarchiver" title="Désarchiver"
+                          (click)="desarchiver(demande, $event)"
+                          [disabled]="desarchivageEnCours.has(demande.id)">
+                    <span class="fr-icon-upload-2-line" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
             </a>
           </div>
@@ -195,6 +216,13 @@
                 <p class="tdb-card__footer">
                   <span class="tdb-card__date">Candidature le {{ formatDateCandidature(demande.dateDemande) }}</span>
                 </p>
+                <div class="tdb-card__actions">
+                  <button type="button" class="tdb-card__archive" aria-label="Désarchiver" title="Désarchiver"
+                          (click)="desarchiver(demande, $event)"
+                          [disabled]="desarchivageEnCours.has(demande.id)">
+                    <span class="fr-icon-upload-2-line" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
             </a>
           </div>

@@ -80,6 +80,14 @@ export class DirecteurTheseService {
     return this.http.post<DemandeDt>(`${this.apiUrl}/mises-en-relation/refuser`, { id, explication });
   }
 
+  archiverDemande(id: number): Observable<DemandeDt> {
+    return this.http.post<DemandeDt>(`${this.apiUrl}/mises-en-relation/${id}/archiver`, {});
+  }
+
+  desarchiverDemande(id: number): Observable<DemandeDt> {
+    return this.http.post<DemandeDt>(`${this.apiUrl}/mises-en-relation/${id}/desarchiver`, {});
+  }
+
   getMessages(demandeId: number): Observable<MessageEchange[]> {
     return this.http.post<MessageEchange[]>(`${this.apiUrl}/mises-en-relation/messages`, { demandeId });
   }

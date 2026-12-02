@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -196,6 +197,32 @@ public class DirecteurTheseController {
             return ResponseEntity.status(403).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/mises-en-relation/{id}/archiver")
+    public ResponseEntity<DemandeDtResponse> archiverDemande(@PathVariable("id") long id) {
+        String userId = getCurrentUserId();
+        log.info("Archivage demande {} pour directeur {}", id, userId);
+        try {
+            return ResponseEntity.ok(directeurTheseService.archiverDemande(userId, id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(403).build();
+        }
+    }
+
+    @PostMapping("/mises-en-relation/{id}/desarchiver")
+    public ResponseEntity<DemandeDtResponse> desarchiverDemande(@PathVariable("id") long id) {
+        String userId = getCurrentUserId();
+        log.info("Désarchivage demande {} pour directeur {}", id, userId);
+        try {
+            return ResponseEntity.ok(directeurTheseService.desarchiverDemande(userId, id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(403).build();
         }
     }
 

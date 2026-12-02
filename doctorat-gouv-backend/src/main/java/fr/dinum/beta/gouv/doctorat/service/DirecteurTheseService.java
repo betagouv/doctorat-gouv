@@ -663,6 +663,83 @@ public class DirecteurTheseService {
     }
 
     /**
+     * Archive une demande de mise en relation du directeur de thèse.
+     * Seules les demandes non acceptées peuvent être archivées.
+     * Le DT ne peut archiver que des demandes rattachées à ses sujets.
+     */
+    public DemandeDtResponse archiverDemande(String userId, long demandeId) {
+        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
+        DemandeMiseEnRelation d = demandeMiseEnRelationRepository.findById(demandeId)
+            .orElseThrow(() -> new IllegalArgumentException("Demande introuvable"));
+        PropositionThese p = sujets.get(d.getPropositionTheseId());
+        if (p == null) {
+            throw new IllegalArgumentException("Demande introuvable");
+        }
+        if (d.getStatut() == StatutDemandeMiseEnRelation.ACCEPTEE) {
+            throw new IllegalStateException("Une demande acceptée ne peut pas être archivée");
+        }
+        if (Boolean.TRUE.equals(d.getArchivee())) {
+            throw new IllegalStateException("Cette demande est déjà archivée");
+        }
+        d.setArchivee(Boolean.TRUE);
+        d.setUpdatedAt(LocalDateTime.now());
+        demandeMiseEnRelationRepository.save(d);
+        log.info("Demande archivée (id={}) pour directeur {}", demandeId, userId);
+        return toDemandeDtResponse(d, sujets, userId);
+    }
+
+    /**
+     * Désarchive une demande de mise en relation du directeur de thèse.
+     */
+    public DemandeDtResponse desarchiverDemande(String userId, long demandeId) {
+        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
+        DemandeMiseEnRelation d = demandeMiseEnRelationRepository.findById(demandeId)
+            .orElseThrow(() -> new IllegalArgumentException("Demande introuvable"));
+        PropositionThese p = sujets.get(d.getPropositionTheseId());
+        if (p == null) {
+            throw new IllegalArgumentException("Demande introuvable");
+        }
+        if (!Boolean.TRUE.equals(d.getArchivee())) {
+            throw new IllegalStateException("Cette demande n'est pas archivée");
+        }
+        d.setArchivee(Boolean.FALSE);
+        d.setUpdatedAt(LocalDateTime.now());
+        demandeMiseEnRelationRepository.save(d);
+        log.info("Demande désarchivée (id={}) pour directeur {}", demandeId, userId);
+        return toDemandeDtResponse(d, sujets, userId);
+    }
+
+    private DemandeDtResponse toDemandeDtResponse(DemandeMiseEnRelation d, Map<Long, PropositionThese> sujets, String userId) {
+        PropositionThese p = sujets.get(d.getPropositionTheseId());
+        if (p == null) {
+            throw new IllegalArgumentException("Demande introuvable");
+        }
+        Utilisateur candidat = d.getCandidatId() != null
+            ? utilisateurRepository.findById(d.getCandidatId()).orElse(null)
+            : null;
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DemandeDtResponse dto = new DemandeDtResponse();
+        dto.setId(d.getId());
+        dto.setPropositionTheseId(d.getPropositionTheseId());
+        dto.setTitreSujet(p.getTheseTitre());
+        dto.setEtablissement(p.getEtablissementLibelle());
+        if (candidat != null) {
+            String nomComplet = ((candidat.getPrenom() != null ? candidat.getPrenom().trim() + " " : "")
+                + (candidat.getNom() != null ? candidat.getNom().trim() : "")).trim();
+            dto.setCandidatNom(nomComplet.isEmpty() ? null : nomComplet);
+            dto.setCandidatEmail(candidat.getEmail());
+            dto.setCandidatPhotoUrl(ProfilService.urlPhoto(candidat));
+        }
+        dto.setDateDemande(d.getUpdatedAt() != null ? d.getUpdatedAt().format(f) : null);
+        dto.setArchivee(Boolean.TRUE.equals(d.getArchivee())
+            || d.getStatut() == StatutDemandeMiseEnRelation.REFUSEE);
+        dto.setStatut(d.getStatut() != null ? d.getStatut().name() : null);
+        dto.setNbMessagesNonLus((int) messageRepository
+            .countByDemandeIdAndAuteurIdNotAndLuFalse(d.getId(), userId));
+        return dto;
+    }
+
+    /**
      * Outil hors production : fait revenir une demande acceptée à l'état CREE
      * (date d'acceptation effacée). Refusé en production.
      */

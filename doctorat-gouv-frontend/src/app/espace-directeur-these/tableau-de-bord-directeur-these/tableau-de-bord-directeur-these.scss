@@ -367,6 +367,37 @@ $font-family: 'Marianne', arial, sans-serif;
   margin: 0;
 }
 
+.tdb-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.tdb-card__archive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #CECECE;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  color: #666;
+  transition: color 0.2s, border-color 0.2s;
+
+  &:hover {
+    color: #000091;
+    border-color: #000091;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 .tdb-card__tag {
   font-family: $font-family;
   font-size: 0.75rem;

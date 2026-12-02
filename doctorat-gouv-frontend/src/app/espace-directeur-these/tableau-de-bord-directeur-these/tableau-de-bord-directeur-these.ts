@@ -60,6 +60,39 @@ export class TableauDeBordDirecteurThese implements OnInit {
     this.demandeDtContext.setDemandeId(id);
   }
 
+  archivageEnCours = new Set<number>();
+  desarchivageEnCours = new Set<number>();
+
+  archiver(demande: DemandeDt, event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.archivageEnCours.has(demande.id)) return;
+    this.archivageEnCours.add(demande.id);
+    this.directeurService.archiverDemande(demande.id).subscribe({
+      next: (updated) => {
+        this.archivageEnCours.delete(demande.id);
+        const idx = this.demandes.findIndex(d => d.id === demande.id);
+        if (idx >= 0) this.demandes[idx] = updated;
+      },
+      error: () => this.archivageEnCours.delete(demande.id),
+    });
+  }
+
+  desarchiver(demande: DemandeDt, event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.desarchivageEnCours.has(demande.id)) return;
+    this.desarchivageEnCours.add(demande.id);
+    this.directeurService.desarchiverDemande(demande.id).subscribe({
+      next: (updated) => {
+        this.desarchivageEnCours.delete(demande.id);
+        const idx = this.demandes.findIndex(d => d.id === demande.id);
+        if (idx >= 0) this.demandes[idx] = updated;
+      },
+      error: () => this.desarchivageEnCours.delete(demande.id),
+    });
+  }
+
   setFilter(filter: 'en_cours' | 'archivees'): void {
     this.activeFilter = filter;
   }
