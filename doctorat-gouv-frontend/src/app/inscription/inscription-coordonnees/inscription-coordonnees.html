@@ -18,7 +18,11 @@
 
         <h2 class="fr-text--bold fr-text--lg fr-mb-1w">{{ 'INSCRIPTION.STEP1_SUBTITLE' | translate }}</h2>
         <p class="fr-text--sm fr-mb-1w">{{ 'INSCRIPTION.STEP1_INTRO_1' | translate }}</p>
-        <p class="fr-text--sm fr-mb-3w">{{ 'INSCRIPTION.STEP1_INTRO_2' | translate }}</p>
+
+        <!-- Info : creation de compte via PRC uniquement (visiteur anonyme) -->
+        <div class="fr-alert fr-alert--info fr-mb-3w" role="status" *ngIf="anonyme">
+          <p>{{ 'INSCRIPTION.STEP1_PRC_ONLY' | translate }}</p>
+        </div>
 
         <!-- Erreur globale -->
         <div class="fr-alert fr-alert--error fr-mb-3w" *ngIf="globalError" role="alert">
@@ -62,10 +66,8 @@
             </div>
           }
 
-          <!-- PRC : proposé uniquement au directeur de thèse (phase 1).
-               href retiré quand indisponible : le pointer-events CSS
-               ne bloque pas la navigation clavier (Entrée). -->
-          <div class="fr-mb-3w" *ngIf="isDirecteur">
+          <!-- PRC : unique moyen de creer un compte (visiteur anonyme) ou pour un directeur. -->
+          <div class="fr-mb-3w" *ngIf="!completionMode">
             <a [attr.href]="prcDisponible ? prcLoginUrl : null"
                [attr.aria-disabled]="!prcDisponible"
                [attr.aria-label]="'CONNEXION.PRC_BUTTON' | translate"
@@ -86,7 +88,7 @@
           </div>
 
           <!-- Démarche (candidat seulement) -->
-          <fieldset class="fr-fieldset fr-mb-3w" *ngIf="!isDirecteur">
+          <fieldset class="fr-fieldset fr-mb-3w" *ngIf="!isDirecteur && afficherChampsProfil">
             <legend class="fr-label">
               {{ 'INSCRIPTION.SECTION_DEMARCHE' | translate }} <span class="required-star">*</span>
             </legend>
@@ -101,7 +103,7 @@
           </fieldset>
 
           <!-- Nom -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="nom?.invalid && nom?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil" [class.fr-input-group--error]="nom?.invalid && nom?.touched">
             <label class="fr-label" for="nom">
               {{ 'INSCRIPTION.FIELD_NOM' | translate }} <span class="required-star">*</span>
             </label>
@@ -114,7 +116,7 @@
           </div>
 
           <!-- Prénom -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="prenom?.invalid && prenom?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil" [class.fr-input-group--error]="prenom?.invalid && prenom?.touched">
             <label class="fr-label" for="prenom">
               {{ 'INSCRIPTION.FIELD_PRENOM' | translate }} <span class="required-star">*</span>
             </label>
@@ -127,7 +129,7 @@
           </div>
 
           <!-- Civilité (candidat seulement) -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil">
             <label class="fr-label" for="civilite">{{ 'INSCRIPTION.FIELD_CIVILITE' | translate }}</label>
             <select class="fr-select" id="civilite" formControlName="civilite">
               <option value="" disabled selected>{{ 'INSCRIPTION.CIVILITE_PLACEHOLDER' | translate }}</option>
@@ -138,7 +140,7 @@
           </div>
 
           <!-- Situation actuelle (candidat seulement) -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur"
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil"
                [class.fr-input-group--error]="situation?.invalid && situation?.touched">
             <label class="fr-label" for="situation">
               {{ 'INSCRIPTION.FIELD_SITUATION' | translate }} <span class="required-star">*</span>
@@ -155,7 +157,7 @@
           </div>
 
           <!-- Email -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur" [class.fr-input-group--error]="email?.invalid && email?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil" [class.fr-input-group--error]="email?.invalid && email?.touched">
             <label class="fr-label" for="email">
               {{ 'INSCRIPTION.FIELD_EMAIL' | translate }} <span class="required-star">*</span>
             </label>
@@ -168,13 +170,13 @@
           </div>
 
           <!-- Téléphone (candidat seulement) -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherChampsProfil">
             <label class="fr-label" for="telephone">{{ 'INSCRIPTION.FIELD_TELEPHONE' | translate }}</label>
             <input class="fr-input" id="telephone" type="tel" formControlName="telephone" />
           </div>
 
           <!-- Mot de passe -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && !completionMode" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherConnexionManuelle && !completionMode" [class.fr-input-group--error]="motDePasse?.invalid && motDePasse?.touched">
             <label class="fr-label" for="motDePasse">
               {{ 'INSCRIPTION.FIELD_PASSWORD' | translate }} <span class="required-star">*</span>
             </label>
@@ -195,7 +197,7 @@
           </div>
 
           <!-- Confirmation mot de passe -->
-          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && !completionMode"
+          <div class="form-field fr-mb-2w" *ngIf="!isDirecteur && afficherConnexionManuelle && !completionMode"
                [class.fr-input-group--error]="(confirmationMdp?.invalid && confirmationMdp?.touched) || (form.errors?.['passwordMismatch'] && confirmationMdp?.touched)">
             <label class="fr-label" for="confirmationMdp">
               {{ 'INSCRIPTION.FIELD_CONFIRM_PASSWORD' | translate }} <span class="required-star">*</span>
@@ -214,7 +216,7 @@
           </div>
 
           <!-- Checkbox Master (candidat seulement, hors profil partenariat) -->
-          <div class="fr-checkbox-group fr-mb-3w" *ngIf="!isDirecteur && !estPartenaire"
+          <div class="fr-checkbox-group fr-mb-3w" *ngIf="!isDirecteur && !estPartenaire && afficherChampsProfil"
                [class.fr-input-group--error]="masterConfirme?.invalid && masterConfirme?.touched">
             <input type="checkbox" id="master" formControlName="masterConfirme"
                    [attr.aria-invalid]="masterConfirme?.invalid && masterConfirme?.touched ? 'true' : null"
@@ -226,7 +228,7 @@
           </div>
 
           <!-- Bouton Continuer -->
-          <button *ngIf="!isDirecteur" type="submit"
+          <button *ngIf="!isDirecteur && afficherChampsProfil" type="submit"
                   class="fr-btn fr-btn--primary fr-btn--icon-right fr-icon-arrow-right-line fr-mt-2w"
                   [disabled]="form.invalid || isSubmitting">
             <span *ngIf="!isSubmitting">{{ isDirecteur ? ('INSCRIPTION.SUBMIT' | translate) : ('INSCRIPTION.BTN_CONTINUER' | translate) }}</span>

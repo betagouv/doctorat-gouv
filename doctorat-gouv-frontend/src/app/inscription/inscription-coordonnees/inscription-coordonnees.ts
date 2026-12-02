@@ -29,11 +29,30 @@ export class InscriptionCoordonnees implements OnInit {
   globalError: string | null = null;
 
   /**
-   * URL de redirection vers le backend pour l'inscription directeur via PRC.
-   * Simple lien de navigation (jamais un appel HttpClient). Le role est
-   * impose a DIRECTEUR_THESE : n'est affiche que si ce role est selectionne.
+   * URL de redirection vers le backend pour l'inscription via
+   * Projets Recherche Connect (OIDC). Simple lien de navigation (jamais un
+   * appel HttpClient). Le role est celui de l'onglet / carte de role selectionne.
    */
-  readonly prcLoginUrl = `${environment.apiUrl}/prc/login?role=DIRECTEUR_THESE`;
+  get prcLoginUrl(): string {
+    return `${environment.apiUrl}/prc/login?role=${this.isDirecteur ? 'DIRECTEUR_THESE' : 'CANDIDAT'}`;
+  }
+
+  /**
+   * Mode manuel (email + mot de passe) : desactive.
+   * La creation d'un compte se fait exclusivement via PRC.
+   * Conserve pour une reactivation future (comme sur la page de connexion).
+   */
+  readonly afficherConnexionManuelle = false;
+
+  /** Le visiteur n'est pas connecte : creation de compte uniquement via PRC. */
+  get anonyme(): boolean {
+    return !this.authService.isLoggedIn();
+  }
+
+  /** Affiche les champs de profil et le bouton Continuer. */
+  get afficherChampsProfil(): boolean {
+    return this.completionMode || this.afficherConnexionManuelle;
+  }
 
   /**
    * Indique si le bouton PRC est actif : PRC configure ET client OIDC decouvert.
