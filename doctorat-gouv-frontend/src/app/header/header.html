@@ -77,7 +77,7 @@
 	    {{ 'HEADER.BACK_TO_SITE' | translate }}
 	  </a>
 	  <div *ngIf="authService.isLoggedIn()" class="header-user-wrapper">
-	    <button (click)="toggleUserMenu($event)" class="fr-btn fr-btn--secondary fr-mr-2w header-login-btn header-user-btn">
+	    <button (click)="toggleUserMenu($event)" class="fr-btn fr-btn--secondary header-login-btn header-user-btn">
 	      <span class="fr-icon-user-line" aria-hidden="true"></span>
 	      <span class="header-user-btn__name">{{ userFullName }}</span>
 	      <span class="fr-icon-arrow-down-s-line header-user-btn__arrow" aria-hidden="true"></span>
