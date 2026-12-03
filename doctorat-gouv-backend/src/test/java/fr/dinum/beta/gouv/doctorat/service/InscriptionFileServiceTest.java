@@ -40,6 +40,10 @@ class InscriptionFileServiceTest {
     private MockMultipartFile pdf(String name, long size) {
         byte[] content = new byte[(int) size];
         content[0] = '%';
+        content[1] = 'P';
+        content[2] = 'D';
+        content[3] = 'F';
+        content[4] = '-';
         return new MockMultipartFile("file", name, "application/pdf", content);
     }
 
@@ -73,6 +77,30 @@ class InscriptionFileServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.storeCv(USER_ID, faux));
         verify(storage, never()).store(anyString(), any(), anyString());
+    }
+
+    @Test
+    void storeCv_nomPdfSansMagicBytes_rejete() {
+        // H1 : Content-Type/nom déclarés "pdf" mais contenu non PDF → refusé
+        MockMultipartFile faux = new MockMultipartFile("file", "cv.pdf", "application/pdf",
+            "<html><script>alert(1)</script></html>".getBytes());
+
+        assertThrows(IllegalArgumentException.class, () -> service.storeCv(USER_ID, faux));
+        verify(storage, never()).store(anyString(), any(), anyString());
+    }
+
+    @Test
+    void storeCv_enTetePdfValide_accepte() {
+        when(storage.store(anyString(), any(), eq("application/pdf")))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        MockMultipartFile pdf = new MockMultipartFile("file", "cv.pdf", "application/pdf",
+            "%PDF-1.4 contenusuivant".getBytes());
+
+        String key = service.storeCv(USER_ID, pdf);
+        assertTrue(key.startsWith("inscription/" + USER_ID + "/cv/"), "clée inattendue : " + key);
+        assertTrue(key.endsWith("_cv.pdf"), "clée inattendue : " + key);
+        verify(storage).store(anyString(), any(), eq("application/pdf"));
     }
 
     @Test

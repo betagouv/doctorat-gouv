@@ -104,14 +104,28 @@ public class InscriptionFileService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException(label + " : aucun fichier fourni");
         }
-        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
-        boolean isPdf = "application/pdf".equalsIgnoreCase(file.getContentType()) || name.endsWith(".pdf");
-        if (!isPdf) {
-            throw new IllegalArgumentException(label + " : le format PDF est requis");
-        }
         if (file.getSize() > maxSize) {
             throw new IllegalArgumentException(label + " : la taille du fichier est trop importante");
         }
+        byte[] content;
+        try {
+            content = file.getBytes();
+        } catch (IOException e) {
+            throw new IllegalArgumentException(label + " : lecture du fichier impossible");
+        }
+        // H1 : valider les magic bytes PDF (%PDF-) plutôt que le Content-Type/nom
+        // déclarés par le client, non fiables.
+        if (!isPdf(content)) {
+            throw new IllegalArgumentException(label + " : le format PDF est requis");
+        }
+    }
+
+    private static boolean isPdf(byte[] content) {
+        if (content == null || content.length < 5) {
+            return false;
+        }
+        return content[0] == '%' && content[1] == 'P'
+                && content[2] == 'D' && content[3] == 'F' && content[4] == '-';
     }
 
     private String buildKey(String userId, String dir, MultipartFile file) {
