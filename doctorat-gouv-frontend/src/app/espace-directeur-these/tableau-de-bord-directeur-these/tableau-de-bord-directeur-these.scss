@@ -102,6 +102,16 @@ $font-family: 'Marianne', arial, sans-serif;
   &:hover {
     background: rgba($color-blue-france, 0.05);
   }
+
+  &--disabled {
+    color: $color-text-muted;
+    border-color: $color-border;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
 }
 
 /* ======== Onglets ======== */
