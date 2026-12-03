@@ -19,9 +19,10 @@
 	"BACK_TO_SITE": "Retour au site"
   },
   "INFO": {
-    "LAUNCH_TITLE": "Lancement de la plateforme : le site est encore en phase d'expérimentation, n'hésitez pas à",
+    "BANNER_TITLE": "Que pensez-vous de la plateforme du doctorat ?",
+    "BANNER_INTRO": "La plateforme évolue pour faciliter les échanges entre directions de thèse et demandeurs. N'hésitez pas à",
     "GIVE_FEEDBACK": "donner votre avis",
-    "LAUNCH_END": "pour nous aider à améliorer le service.",
+    "BANNER_END": "pour nous aider à améliorer le service.",
     "OPTIMAL_EXPERIENCE": "Pour une expérience optimale, la plateforme est conçue pour être utilisée sur ordinateur et en mode plein écran."
   },
   "MOBILE": {

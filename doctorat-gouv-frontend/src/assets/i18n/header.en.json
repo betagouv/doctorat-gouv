@@ -19,10 +19,11 @@
 	"BACK_TO_SITE": "Back to the website"
   },
   "INFO": {
-     "LAUNCH_TITLE": "Platform launch: The website is still in beta.",
-     "GIVE_FEEDBACK": "Your feedback",
-     "LAUNCH_END": "is welcome to help us improve.",
-     "OPTIMAL_EXPERIENCE": "The website is optimized for desktop use and best viewed in light mode (rather than dark mode)."
+     "BANNER_TITLE": "What do you think of the PhD platform?",
+     "BANNER_INTRO": "The platform is evolving to make it easier for PhD supervisors and candidates to connect. Please",
+     "GIVE_FEEDBACK": "share your feedback",
+     "BANNER_END": "to help us improve the service.",
+     "OPTIMAL_EXPERIENCE": "For the best experience, the platform is designed to be used on a computer and in full-screen mode."
    },
    "MOBILE": {
      "ALL_OFFERS": "PhD opportunities",
