@@ -34,7 +34,9 @@ export const routes: Routes = [
   { path: 'inscription/coordonnees', component: InscriptionCoordonnees },
   { path: 'inscription/documents', component: InscriptionDocuments, canActivate: [inscriptionGuard] },
   { path: 'inscription/terminee', component: InscriptionTerminee },
-  { path: 'espace-candidat', component: EspaceCandidat, canActivate: [authGuard] },
+  { path: 'espace-demandeur', component: EspaceCandidat, canActivate: [authGuard] },
+  // Redirection legacy (ticket 185) : ancienne URL conservée pour les signets et les mails déjà envoyés
+  { path: 'espace-candidat', redirectTo: 'espace-demandeur', pathMatch: 'full' },
   { path: 'tableau-de-bord-demandeur', component: TableauDeBordCandidat, canActivate: [authGuard, profilCompletGuard] },
   // Redirection legacy (ticket 185) : ancienne URL conservée pour les signets et les mails déjà envoyés
   { path: 'tableau-de-bord-candidat', redirectTo: 'tableau-de-bord-demandeur', pathMatch: 'full' },

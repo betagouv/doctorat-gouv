@@ -115,7 +115,7 @@ export class Header implements AfterViewInit {
   get espaceLink(): string {
     return this.authService.currentUser()?.role === 'DIRECTEUR_THESE'
       ? '/espace-directeur-these'
-      : '/espace-candidat';
+      : '/espace-demandeur';
   }
 
   /** Lien "Tableau de bord" selon le rôle. */
