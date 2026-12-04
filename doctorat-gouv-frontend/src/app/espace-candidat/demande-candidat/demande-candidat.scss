@@ -751,6 +751,13 @@ $font-family: 'Marianne', arial, sans-serif;
   margin-top: 1rem;
 }
 
+/* Ticket 197 : bouton d'édition collé au header de la carte (direction de thèse),
+   avec un espace avant le panneau bleu des motivations. Aligné horizontalement
+   sur le corps de carte (padding 1.5rem). */
+.dc-edit-trigger--header {
+  margin: 0.75rem 1.5rem 0;
+}
+
 .dc-edit-icon {
   display: inline-flex;
   align-items: center;

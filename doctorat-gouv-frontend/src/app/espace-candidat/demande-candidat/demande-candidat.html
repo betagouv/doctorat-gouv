@@ -45,6 +45,14 @@
             <span class="message-card__role">Direction de la thèse</span>
           </div>
 
+          <!-- Action brouillon : modifier sans repasser par le tableau de bord (ticket 197) -->
+          <div class="dc-edit-trigger dc-edit-trigger--header" *ngIf="isBrouillonEditable && !editMode">
+            <button type="button" class="btn-modifier-brouillon" (click)="activerEdition()">
+              <span class="fr-icon-edit-line" aria-hidden="true"></span>
+              Modifier le brouillon
+            </button>
+          </div>
+
           <div class="message-card__body">
             <div class="message-box">
               <div class="message-box__author">
@@ -113,7 +121,7 @@
                 <div class="message-box__content">
                   <p>« {{ demande.motivations || '—' }} »</p>
                 </div>
-                <div class="message-box__sent">
+                <div class="message-box__sent" *ngIf="demande.statut !== 'BROUILLON'">
                   Envoyé le {{ formatDateEnvoi(demande.dateDemande) }}
                 </div>
 
