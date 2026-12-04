@@ -53,6 +53,15 @@
             </button>
           </div>
 
+          <!-- Retour à l'état lecture seule (ticket 197) -->
+          <div class="dc-edit-trigger dc-edit-trigger--header" *ngIf="isBrouillonEditable && editMode">
+            <button type="button" class="btn-annuler btn-annuler--sm" (click)="annulerEdition()"
+                    title="Annuler les modifications" aria-label="Annuler les modifications">
+              <span class="fr-icon-arrow-go-back-line" aria-hidden="true"></span>
+              Annuler
+            </button>
+          </div>
+
           <div class="message-card__body">
             <div class="message-box">
               <div class="message-box__author">

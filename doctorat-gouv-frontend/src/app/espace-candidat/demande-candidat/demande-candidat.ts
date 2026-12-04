@@ -200,7 +200,19 @@ export class DemandeCandidatComponent implements OnInit, OnDestroy {
     this.motivationEditMode = true;
   }
 
+  /**
+   * Quitte le mode édition pour revenir à l'état lecture seule (ticket 197).
+   * Confirmation si des modifications du textarea n'ont pas été enregistrées.
+   */
   annulerEdition(): void {
+    if (this.motivationEditMode && this.demande) {
+      const texteModifie = this.editedMotivations.trim() !== (this.demande.motivations || '').trim();
+      const consentModifie = this.editedRgpdConsent !== !!this.demande.rgpdConsent;
+      if ((texteModifie || consentModifie)
+          && !confirm("Quitter l'édition ? Vos modifications non enregistrées seront perdues.")) {
+        return;
+      }
+    }
     this.editMode = false;
     this.motivationEditMode = false;
     this.saveMessage = null;
