@@ -96,7 +96,7 @@ public class NotificationRecapService {
         if (u.getRole() == RoleUtilisateur.CANDIDAT) {
             nbDemandesAttente = demandeRepository.countDemandesEnAttenteCandidat(u.getId());
             nbMessagesNonLus = messageRepository.countNonLusCandidat(u.getId());
-            lienTableauDeBord = frontendBaseUrl + "/tableau-de-bord-candidat";
+            lienTableauDeBord = frontendBaseUrl + "/tableau-de-bord-demandeur";
             civilite = profilCandidatRepository.findByUtilisateurId(u.getId())
                 .map(p -> p.getCivilite()).orElse("");
         } else if (u.getRole() == RoleUtilisateur.DIRECTEUR_THESE) {

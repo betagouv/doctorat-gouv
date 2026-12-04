@@ -1609,7 +1609,7 @@ resetFilter(filterName: MultiFilterKey) {
   }
 
   goToDashboard(): void {
-    this.router.navigate(['/tableau-de-bord-candidat']);
+    this.router.navigate(['/tableau-de-bord-demandeur']);
   }
 
   getSavedFilterName(id: string | null): string {

@@ -158,7 +158,7 @@ public class PrcLoginSuccessHandler implements AuthenticationSuccessHandler {
             return "/tableau-de-bord-directeur-these";
         }
         if (utilisateur.getRole() == RoleUtilisateur.CANDIDAT) {
-            return "/tableau-de-bord-candidat";
+            return "/tableau-de-bord-demandeur";
         }
 
         // Autres roles (ecole doctorale, laboratoire, admin) : pas de tableau dedie

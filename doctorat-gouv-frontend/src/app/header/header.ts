@@ -122,7 +122,7 @@ export class Header implements AfterViewInit {
   get tableauLink(): string {
     return this.authService.currentUser()?.role === 'DIRECTEUR_THESE'
       ? '/tableau-de-bord-directeur-these'
-      : '/tableau-de-bord-candidat';
+      : '/tableau-de-bord-demandeur';
   }
 
   private closeMobileMenuAndReturnFocus(): void {

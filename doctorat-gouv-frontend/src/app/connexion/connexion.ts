@@ -113,7 +113,7 @@ export class Connexion implements OnInit, OnDestroy {
       if (user?.role === 'DIRECTEUR_THESE') {
         this.router.navigate(['/tableau-de-bord-directeur-these']);
       } else {
-        this.router.navigate(['/tableau-de-bord-candidat']);
+        this.router.navigate(['/tableau-de-bord-demandeur']);
       }
     }
   }
@@ -161,7 +161,7 @@ export class Connexion implements OnInit, OnDestroy {
           if (user?.role === 'DIRECTEUR_THESE') {
             this.router.navigate(['/tableau-de-bord-directeur-these']);
           } else {
-            this.router.navigate(['/tableau-de-bord-candidat']);
+            this.router.navigate(['/tableau-de-bord-demandeur']);
           }
         }
       },

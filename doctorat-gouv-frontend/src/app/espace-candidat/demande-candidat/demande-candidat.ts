@@ -451,7 +451,7 @@ export class DemandeCandidatComponent implements OnInit, OnDestroy {
       next: () => {
         this.isSendingDesistement = false;
         this.fermerDialogueDesistement();
-        this.router.navigate(['/tableau-de-bord-candidat']);
+        this.router.navigate(['/tableau-de-bord-demandeur']);
       },
       error: () => {
         this.isSendingDesistement = false;

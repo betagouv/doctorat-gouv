@@ -204,7 +204,7 @@ export class InscriptionDocuments implements OnInit {
         next: () => {
           this.isSubmitting = false;
           this.store.clear();
-          this.router.navigate(['/tableau-de-bord-candidat']);
+          this.router.navigate(['/tableau-de-bord-demandeur']);
         },
         error: (err) => {
           this.isSubmitting = false;
