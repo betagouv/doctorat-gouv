@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import fr.dinum.beta.gouv.doctorat.dto.ConnexionResponse;
 import fr.dinum.beta.gouv.doctorat.dto.InscriptionCompletRequest;
+import fr.dinum.beta.gouv.doctorat.enums.DemarcheType;
 import fr.dinum.beta.gouv.doctorat.service.AuthService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -74,7 +75,9 @@ public class InscriptionController {
         if (!partenaire && (cv == null || cv.isEmpty())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Le CV est obligatoire"));
         }
-        if (!partenaire && !Boolean.TRUE.equals(coordonnees.getMasterConfirme())) {
+        // Ticket 222 : la confirmation du master n'est exigée que pour la démarche DOCTORAT.
+        boolean masterRequis = coordonnees.getDemarche() == DemarcheType.DOCTORAT && !partenaire;
+        if (masterRequis && !Boolean.TRUE.equals(coordonnees.getMasterConfirme())) {
             return ResponseEntity.badRequest().body(Map.of("error", "La confirmation du master est obligatoire"));
         }
 
@@ -131,7 +134,9 @@ public class InscriptionController {
         if (!partenaire && (cv == null || cv.isEmpty())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Le CV est obligatoire"));
         }
-        if (!partenaire && !Boolean.TRUE.equals(coordonnees.getMasterConfirme())) {
+        // Ticket 222 : la confirmation du master n'est exigée que pour la démarche DOCTORAT.
+        boolean masterRequis = coordonnees.getDemarche() == DemarcheType.DOCTORAT && !partenaire;
+        if (masterRequis && !Boolean.TRUE.equals(coordonnees.getMasterConfirme())) {
             return ResponseEntity.badRequest().body(Map.of("error", "La confirmation du master est obligatoire"));
         }
 

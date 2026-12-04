@@ -215,8 +215,8 @@
             </p>
           </div>
 
-          <!-- Checkbox Master (candidat seulement, hors profil partenariat) -->
-          <div class="fr-checkbox-group fr-mb-3w" *ngIf="!isDirecteur && !estPartenaire && afficherChampsProfil"
+          <!-- Checkbox Master (candidat, démarche « préparer moi-même un doctorat », hors profil partenariat) -->
+          <div class="fr-checkbox-group fr-mb-3w" *ngIf="!isDirecteur && !estPartenaire && estDoctorat && afficherChampsProfil"
                [class.fr-input-group--error]="masterConfirme?.invalid && masterConfirme?.touched">
             <input type="checkbox" id="master" formControlName="masterConfirme"
                    [attr.aria-invalid]="masterConfirme?.invalid && masterConfirme?.touched ? 'true' : null"

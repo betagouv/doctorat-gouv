@@ -93,6 +93,8 @@ export class InscriptionCoordonnees implements OnInit {
     });
 
     this.situation?.valueChanges.subscribe(() => this.majValidationMaster());
+    // Ticket 222 : la case master dépend de la démarche choisie (DOCTORAT uniquement).
+    this.demarche?.valueChanges.subscribe(() => this.majValidationMaster());
 
     // Mode completion de profil (compte cree via PRC) : identite pre-remplie et verrouillee.
     if (this.completionMode) {
@@ -176,12 +178,17 @@ export class InscriptionCoordonnees implements OnInit {
     return estSituationPartenaire(this.situation?.value);
   }
 
-  /** Le master n'est pas requis pour les profils partenariat. */
+  /** Démarche « J'envisage de préparer moi-même un doctorat » (ticket 222). */
+  get estDoctorat(): boolean {
+    return this.demarche?.value === 'DOCTORAT';
+  }
+
+  /** Le master n'est requis que pour la démarche « préparer moi-même un doctorat », hors profils partenariat. */
   private majValidationMaster(): void {
     if (this.isDirecteur) {
       return;
     }
-    if (this.estPartenaire) {
+    if (this.estPartenaire || !this.estDoctorat) {
       this.masterConfirme?.clearValidators();
       this.masterConfirme?.setValue(false, { emitEvent: false });
     } else {
