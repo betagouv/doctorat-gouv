@@ -160,6 +160,7 @@ $font-family: 'Marianne', arial, sans-serif;
 
 .tdb-sujets__filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 

@@ -6,7 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { DirecteurTheseService } from '../../services/directeur-these.service';
 import { SujetDt } from '../../models/profil.model';
 
-type FiltreStatut = 'tous' | 'actifs' | 'inactifs';
+type Filtre = 'tous' | 'sujets' | 'offres' | 'actifs' | 'inactifs';
 
 @Component({
   selector: 'app-mes-offres-directeur-these',
@@ -18,8 +18,8 @@ type FiltreStatut = 'tous' | 'actifs' | 'inactifs';
 export class MesOffresDirecteurThese implements OnInit {
 
   prenom = '';
-  offres: SujetDt[] = [];
-  filtre: FiltreStatut = 'tous';
+  items: SujetDt[] = [];
+  filtre: Filtre = 'tous';
   isLoading = true;
   errorMessage: string | null = null;
 
@@ -30,20 +30,23 @@ export class MesOffresDirecteurThese implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.titleService.setTitle('Mes offres — Espace directeur de these — Doctorat.gouv.fr');
+    this.titleService.setTitle('Mes offres - Espace directeur de these - Doctorat.gouv.fr');
     const user = this.authService.currentUser();
     if (user) {
       this.prenom = user.prenom;
     }
-    this.loadOffres();
+    this.loadItems();
   }
 
-  loadOffres(): void {
+  loadItems(): void {
     this.isLoading = true;
     this.errorMessage = null;
-    this.directeurService.getOffres().subscribe({
+    // getSujets() renvoie TOUS les sujets rattachés, y compris les offres
+    // créées sur la plateforme (source DOCTORAT_GOUV) : une seule liste,
+    // sans doublon, que les filtres découpent par type et par statut.
+    this.directeurService.getSujets().subscribe({
       next: (data) => {
-        this.offres = data ?? [];
+        this.items = data ?? [];
         this.isLoading = false;
       },
       error: () => {
@@ -53,29 +56,47 @@ export class MesOffresDirecteurThese implements OnInit {
     });
   }
 
-  setFiltre(filtre: FiltreStatut): void {
+  setFiltre(filtre: Filtre): void {
     this.filtre = filtre;
   }
 
-  get offresFiltrees(): SujetDt[] {
-    if (this.filtre === 'actifs') {
-      return this.offres.filter(o => o.active === true);
+  /** Offre d'accompagnement créée sur la plateforme, versus sujet ADUM/Amethis. */
+  estOffre(item: SujetDt): boolean {
+    return item.source === 'DOCTORAT_GOUV';
+  }
+
+  isActif(item: SujetDt): boolean {
+    return item.active === true;
+  }
+
+  get itemsFiltres(): SujetDt[] {
+    switch (this.filtre) {
+      case 'sujets': return this.items.filter(i => !this.estOffre(i));
+      case 'offres': return this.items.filter(i => this.estOffre(i));
+      case 'actifs': return this.items.filter(i => this.isActif(i));
+      case 'inactifs': return this.items.filter(i => !this.isActif(i));
+      default: return this.items;
     }
-    if (this.filtre === 'inactifs') {
-      return this.offres.filter(o => o.active !== true);
-    }
-    return this.offres;
+  }
+
+  get nbSujets(): number {
+    return this.items.filter(i => !this.estOffre(i)).length;
+  }
+
+  get nbOffres(): number {
+    return this.items.filter(i => this.estOffre(i)).length;
   }
 
   get nbActifs(): number {
-    return this.offres.filter(o => o.active === true).length;
+    return this.items.filter(i => this.isActif(i)).length;
   }
 
   get nbInactifs(): number {
-    return this.offres.filter(o => o.active !== true).length;
+    return this.items.filter(i => !this.isActif(i)).length;
   }
 
-  isActif(offre: SujetDt): boolean {
-    return offre.active === true;
+  /** Lien de détail : offre d'accompagnement ou sujet de thèse. */
+  lienItem(item: SujetDt): string {
+    return this.estOffre(item) ? '/offre-encadrement' : '/proposition';
   }
 }

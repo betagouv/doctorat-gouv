@@ -9,7 +9,7 @@
         </div>
         <div>
           <h1 class="tdb-header__title">Bienvenue {{ prenom }}</h1>
-          <p class="tdb-header__subtitle">Vos offres d'encadrement</p>
+          <p class="tdb-header__subtitle">Vos sujets de thèse et vos offres d'encadrement</p>
         </div>
       </div>
     </header>
@@ -27,90 +27,113 @@
     </div>
 
     <!-- ======== ETAT VIDE ======== -->
-    <section class="tdb-section" *ngIf="!isLoading && !errorMessage && offres.length === 0">
+    <section class="tdb-section" *ngIf="!isLoading && !errorMessage && items.length === 0">
       <div class="tdb-empty">
         <div class="tdb-empty__icon">
-          <span class="fr-icon-team-line" aria-hidden="true"></span>
+          <span class="fr-icon-file-text-line" aria-hidden="true"></span>
         </div>
-        <h3 class="tdb-empty__title">Aucune offre d'encadrement</h3>
+        <h3 class="tdb-empty__title">Aucun sujet ni offre rattaché</h3>
         <p class="tdb-empty__text">
-          Activez &laquo; Vous pouvez me contacter &agrave; propos d'un projet doctoral dans ce domaine &raquo;
-          dans l'onglet Axes de recherche de votre profil pour g&eacute;n&eacute;rer votre premi&egrave;re offre,
-          visible par les candidats et partenaires sur doctorat.gouv.fr.
+          Aucun sujet de thèse ni offre d'encadrement n'est rattaché à votre e-mail ou à votre identifiant ORCID.<br/>
+          Les sujets apparaîtront ici dès qu'ils seront associés à vos coordonnées. Vous pouvez aussi générer une offre
+          en activant « Vous pouvez me contacter à propos d'un projet doctoral dans ce domaine » dans l'onglet
+          Axes de recherche de votre profil.
         </p>
         <a routerLink="/espace-directeur-these" class="fr-btn fr-btn--secondary">
-          G&eacute;rer mes axes de recherche
+          Gérer mes axes de recherche
         </a>
       </div>
     </section>
 
-    <!-- ======== LISTE DES OFFRES ======== -->
-    <section class="tdb-section tdb-sujets" *ngIf="!isLoading && !errorMessage && offres.length > 0">
+    <!-- ======== LISTE UNIFIEE ======== -->
+    <section class="tdb-section tdb-sujets" *ngIf="!isLoading && !errorMessage && items.length > 0">
       <div class="tdb-sujets__toolbar">
-        <p class="tdb-sujets__count">{{ offres.length }} offre(s) &mdash; {{ nbActifs }} active(s), {{ nbInactifs }} inactive(s)</p>
-        <div class="tdb-sujets__filters" role="group" aria-label="Filtrer par statut">
+        <p class="tdb-sujets__count">
+          {{ items.length }} élément(s) &mdash; {{ nbSujets }} sujet(s) de thèse, {{ nbOffres }} offre(s) d'encadrement,
+          {{ nbActifs }} actif(s), {{ nbInactifs }} inactif(s)
+        </p>
+        <div class="tdb-sujets__filters" role="group" aria-label="Filtrer par type ou par statut">
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtre === 'tous'"
                   (click)="setFiltre('tous')">
-            Toutes ({{ offres.length }})
+            Tous ({{ items.length }})
+          </button>
+          <button type="button" class="tdb-sujets__filter"
+                  [class.tdb-sujets__filter--active]="filtre === 'sujets'"
+                  (click)="setFiltre('sujets')">
+            Sujets de thèse ({{ nbSujets }})
+          </button>
+          <button type="button" class="tdb-sujets__filter"
+                  [class.tdb-sujets__filter--active]="filtre === 'offres'"
+                  (click)="setFiltre('offres')">
+            Offres d'encadrement ({{ nbOffres }})
           </button>
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtre === 'actifs'"
                   (click)="setFiltre('actifs')">
-            Actives ({{ nbActifs }})
+            Actifs ({{ nbActifs }})
           </button>
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtre === 'inactifs'"
                   (click)="setFiltre('inactifs')">
-            Inactives ({{ nbInactifs }})
+            Inactifs ({{ nbInactifs }})
           </button>
         </div>
       </div>
 
-      <div class="tdb-sujets__empty" *ngIf="offresFiltrees.length === 0">
-        <p>Aucune offre ne correspond a ce filtre.</p>
+      <div class="tdb-sujets__empty" *ngIf="itemsFiltres.length === 0">
+        <p>Aucun élément ne correspond à ce filtre.</p>
       </div>
 
-      <div class="tdb-sujets__grid" *ngIf="offresFiltrees.length > 0">
-        <article class="tdb-sujet-card" *ngFor="let offre of offresFiltrees" [class.tdb-sujet-card--inactif]="!isActif(offre)">
+      <div class="tdb-sujets__grid" *ngIf="itemsFiltres.length > 0">
+        <article class="tdb-sujet-card" *ngFor="let item of itemsFiltres" [class.tdb-sujet-card--inactif]="!isActif(item)">
           <div class="tdb-sujet-card__header">
             <div class="tdb-sujet-card__badges">
               <span class="fr-badge fr-badge--sm"
-                    [class.fr-badge--success]="isActif(offre)"
-                    [class.fr-badge--error]="!isActif(offre)">
-                {{ isActif(offre) ? 'Active' : 'Inactive' }}
+                    [class.fr-badge--success]="isActif(item)"
+                    [class.fr-badge--error]="!isActif(item)">
+                {{ isActif(item) ? 'Actif' : 'Inactif' }}
               </span>
-              <span class="fr-badge fr-badge--sm fr-badge--info">
+              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="estOffre(item)">
                 Offre d'accompagnement
+              </span>
+              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item)">
+                Sujet de thèse
+              </span>
+              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item) && item.role === 'CODIRECTION'">
+                Codirection
+              </span>
+              <span class="fr-badge fr-badge--sm fr-badge--new" *ngIf="!estOffre(item) && item.role === 'DIRECTION'">
+                Direction
               </span>
             </div>
           </div>
-          <h3 class="tdb-sujet-card__title">{{ offre.titre || 'Titre non renseigne' }}</h3>
+          <h3 class="tdb-sujet-card__title">{{ item.titre || 'Titre non renseigné' }}</h3>
           <dl class="tdb-sujet-card__meta">
-            <div *ngIf="offre.etablissement">
+            <div *ngIf="item.etablissement">
               <dt>Etablissement</dt>
-              <dd>{{ offre.etablissement }}</dd>
+              <dd>{{ item.etablissement }}</dd>
             </div>
-            <div *ngIf="offre.ecoleDoctorale">
+            <div *ngIf="item.ecoleDoctorale">
               <dt>Ecole doctorale</dt>
-              <dd>{{ offre.ecoleDoctorale }}</dd>
+              <dd>{{ item.ecoleDoctorale }}</dd>
             </div>
-            <div *ngIf="offre.laboratoire">
+            <div *ngIf="item.laboratoire">
               <dt>Laboratoire</dt>
-              <dd>{{ offre.laboratoire }}</dd>
+              <dd>{{ item.laboratoire }}</dd>
             </div>
-            <div *ngIf="offre.matricule">
+            <div *ngIf="item.matricule">
               <dt>Matricule</dt>
-              <dd>{{ offre.matricule }}</dd>
+              <dd>{{ item.matricule }}</dd>
             </div>
           </dl>
           <div class="tdb-sujet-card__footer">
             <div class="tdb-sujet-card__dates">
-              <p class="tdb-sujet-card__date" *ngIf="offre.dateMiseEnLigne">Mise en ligne le {{ offre.dateMiseEnLigne }}</p>
-              <p class="tdb-sujet-card__date" *ngIf="offre.dateLimiteCandidature">Candidatures jusqu'au {{ offre.dateLimiteCandidature }}</p>
+              <p class="tdb-sujet-card__date" *ngIf="item.dateMiseEnLigne">Mis en ligne le {{ item.dateMiseEnLigne }}</p>
+              <p class="tdb-sujet-card__date" *ngIf="item.dateLimiteCandidature">Candidatures jusqu'au {{ item.dateLimiteCandidature }}</p>
             </div>
-            <a class="fr-link tdb-sujet-card__link" [routerLink]="['/offre-encadrement']" [queryParams]="{id: offre.id}">
-              Voir l'offre
+            <a class="fr-link tdb-sujet-card__link" [routerLink]="lienItem(item)" [queryParams]="{id: item.id}">
+              {{ estOffre(item) ? 'Voir l’offre' : 'Voir le sujet' }}
               <span class="fr-icon-arrow-right-line" aria-hidden="true"></span>
             </a>
           </div>

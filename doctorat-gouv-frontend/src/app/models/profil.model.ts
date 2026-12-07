@@ -160,6 +160,8 @@ export interface SujetDt {
   laboratoire: string | null;
   active: boolean | null;
   role: string | null;
+  /** ADUM, AMETHIS ou DOCTORAT_GOUV (offre créée sur la plateforme). */
+  source: string | null;
   dateMiseEnLigne: string | null;
   dateLimiteCandidature: string | null;
 }

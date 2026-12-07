@@ -14,7 +14,6 @@ import { DemandeCandidatComponent } from './espace-candidat/demande-candidat/dem
 import { DemandeMiseEnRelation } from './demande-mise-en-relation/demande-mise-en-relation';
 import { EspaceDirecteurThese } from './espace-directeur-these/espace-directeur-these';
 import { TableauDeBordDirecteurThese } from './espace-directeur-these/tableau-de-bord-directeur-these/tableau-de-bord-directeur-these';
-import { MesSujetsDirecteurThese } from './espace-directeur-these/mes-sujets-directeur-these/mes-sujets-directeur-these';
 import { MesOffresDirecteurThese } from './espace-directeur-these/mes-offres-directeur-these/mes-offres-directeur-these';
 import { DemandeDirecteurThese } from './espace-directeur-these/demande-directeur-these/demande-directeur-these';
 import { OffreEncadrement } from './offre-encadrement/offre-encadrement';
@@ -44,7 +43,8 @@ export const routes: Routes = [
   { path: 'demande-mise-en-relation', component: DemandeMiseEnRelation, canActivate: [authGuard, profilCompletGuard] },
   { path: 'espace-directeur-these', component: EspaceDirecteurThese, canActivate: [authGuard] },
   { path: 'tableau-de-bord-directeur-these', component: TableauDeBordDirecteurThese, canActivate: [authGuard] },
-  { path: 'mes-sujets-directeur-these', component: MesSujetsDirecteurThese, canActivate: [authGuard] },
+  // Ticket 236 : « Mes sujets » fusionné dans « Mes offres » (redirection legacy)
+  { path: 'mes-sujets-directeur-these', redirectTo: 'mes-offres-directeur-these', pathMatch: 'full' },
   { path: 'mes-offres-directeur-these', component: MesOffresDirecteurThese, canActivate: [authGuard] },
   { path: 'demande-directeur-these', component: DemandeDirecteurThese, canActivate: [authGuard] },
   { path: 'offre-encadrement', component: OffreEncadrement },

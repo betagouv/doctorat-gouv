@@ -15,6 +15,8 @@ public class SujetDtResponse {
     private String role;
     private String dateMiseEnLigne;
     private String dateLimiteCandidature;
+    /** Source de la proposition : ADUM, AMETHIS ou DOCTORAT_GOUV (offre créée sur la plateforme). */
+    private String source;
 
     public SujetDtResponse() {}
 
@@ -47,4 +49,7 @@ public class SujetDtResponse {
 
     public String getDateLimiteCandidature() { return dateLimiteCandidature; }
     public void setDateLimiteCandidature(String dateLimiteCandidature) { this.dateLimiteCandidature = dateLimiteCandidature; }
+
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
 }
