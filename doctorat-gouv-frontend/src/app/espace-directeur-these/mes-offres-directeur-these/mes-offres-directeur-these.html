@@ -48,10 +48,6 @@
     <!-- ======== LISTE UNIFIEE ======== -->
     <section class="tdb-section tdb-sujets" *ngIf="!isLoading && !errorMessage && items.length > 0">
       <div class="tdb-sujets__toolbar">
-        <p class="tdb-sujets__count">
-          {{ items.length }} élément(s) &mdash; {{ nbSujets }} sujet(s) de thèse, {{ nbOffres }} offre(s) d'encadrement,
-          {{ nbActifs }} actif(s), {{ nbInactifs }} inactif(s)
-        </p>
         <div class="tdb-sujets__filters" role="group" aria-label="Filtrer par type ou par statut">
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtre === 'tous'"
