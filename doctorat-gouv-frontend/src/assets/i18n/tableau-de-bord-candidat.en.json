@@ -39,6 +39,11 @@
     "NEW_FILTER": "New alert",
     "SAVED_FILTERS_EMPTY": "No alert saved at the moment.",
     "EDIT_FILTER": "Edit",
-    "DELETE_FILTER": "Delete"
+    "DELETE_FILTER": "Delete",
+    "CONFIRM_DELETE_CLOSE": "Close",
+    "CONFIRM_DELETE_TITLE": "Delete this request?",
+    "CONFIRM_DELETE_TEXT": "The request to {{nom}} will be removed from your dashboard. You can find it again in the \"Archived\" tab.",
+    "CONFIRM_DELETE_CANCEL": "Cancel",
+    "CONFIRM_DELETE_CONFIRM": "Delete the request"
   }
 }

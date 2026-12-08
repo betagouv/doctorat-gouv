@@ -814,3 +814,50 @@ $font-family: 'Marianne', arial, sans-serif;
 .tdb-panel--expanded {
   grid-column: 1 / -1;
 }
+
+/* ======== Confirmation de suppression - ticket 224 ======== */
+dialog.tdb-dialog {
+  border: none;
+  border-radius: 0.5rem;
+  padding: 1.5rem 2rem;
+  max-width: 36rem;
+  width: 90%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+.tdb-dialog__header {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tdb-dialog__close {
+  border: none;
+  background: transparent;
+  color: #000091;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.tdb-dialog__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  color: #161616;
+}
+
+.tdb-dialog__text {
+  margin: 0 0 1.25rem;
+  color: #3a3a3a;
+  line-height: 1.6;
+}
+
+.tdb-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

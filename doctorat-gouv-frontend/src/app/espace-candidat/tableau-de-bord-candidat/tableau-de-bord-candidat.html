@@ -74,7 +74,7 @@
                   <button class="tdb-card__edit" [attr.aria-label]="'TDB.ARIA_EDIT_DRAFT' | translate" (click)="modifierBrouillon(item, $event)">
                     <span class="fr-icon-edit-line" aria-hidden="true"></span>
                   </button>
-                  <button class="tdb-card__archive" [attr.aria-label]="'TDB.ARIA_ARCHIVE' | translate" [attr.title]="'TDB.ARIA_ARCHIVED' | translate" (click)="archiver(item, $event)" [disabled]="archivageEnCours.has(item.id)">
+                  <button class="tdb-card__archive" [attr.aria-label]="'TDB.ARIA_ARCHIVE' | translate" [attr.title]="'TDB.ARIA_ARCHIVED' | translate" (click)="demanderSuppression(item, $event)" [disabled]="archivageEnCours.has(item.id)">
                     <svg width="20" height="20" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                       <path d="M2 2H14V4H2V2Z" stroke="#000091" stroke-width="1.2"/>
                       <path d="M3 5H13V14H3V5Z" stroke="#000091" stroke-width="1.2"/>
@@ -116,7 +116,7 @@
               <div class="tdb-card__badges">
                 <span class="tdb-badge tdb-badge--en-attente">{{ 'TDB.COL_PENDING_RELATION' | translate }}</span>
                 <div class="tdb-card__actions">
-                  <button class="tdb-card__archive" [attr.aria-label]="'TDB.ARIA_ARCHIVE' | translate" [attr.title]="'TDB.ARIA_ARCHIVED' | translate" (click)="archiver(item, $event)" [disabled]="archivageEnCours.has(item.id)">
+                  <button class="tdb-card__archive" [attr.aria-label]="'TDB.ARIA_ARCHIVE' | translate" [attr.title]="'TDB.ARIA_ARCHIVED' | translate" (click)="demanderSuppression(item, $event)" [disabled]="archivageEnCours.has(item.id)">
                     <svg width="20" height="20" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                       <path d="M2 2H14V4H2V2Z" stroke="#000091" stroke-width="1.2"/>
                       <path d="M3 5H13V14H3V5Z" stroke="#000091" stroke-width="1.2"/>
@@ -431,6 +431,28 @@
         </div>
       </div>
     </div>
+
+    <!-- Confirmation de suppression d'une demande (ticket 224) -->
+    <dialog #dialogSuppression class="tdb-dialog" aria-labelledby="dialog-suppression-titre">
+      <div class="tdb-dialog__header">
+        <button type="button" class="tdb-dialog__close" (click)="annulerSuppression()"
+                [attr.aria-label]="'TDB.CONFIRM_DELETE_CLOSE' | translate">
+          {{ 'TDB.CONFIRM_DELETE_CLOSE' | translate }}
+        </button>
+      </div>
+      <h3 class="tdb-dialog__title" id="dialog-suppression-titre">{{ 'TDB.CONFIRM_DELETE_TITLE' | translate }}</h3>
+      <p class="tdb-dialog__text">
+        {{ 'TDB.CONFIRM_DELETE_TEXT' | translate:{ nom: demandeASupprimer?.encadrantNom || '' } }}
+      </p>
+      <div class="tdb-dialog__actions">
+        <button type="button" class="fr-btn fr-btn--secondary" (click)="annulerSuppression()">
+          {{ 'TDB.CONFIRM_DELETE_CANCEL' | translate }}
+        </button>
+        <button type="button" class="fr-btn" (click)="confirmerSuppression()">
+          {{ 'TDB.CONFIRM_DELETE_CONFIRM' | translate }}
+        </button>
+      </div>
+    </dialog>
 
   </div>
 </main>

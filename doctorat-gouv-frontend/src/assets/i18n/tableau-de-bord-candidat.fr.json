@@ -39,6 +39,11 @@
     "NEW_FILTER": "Nouvelle alerte",
     "SAVED_FILTERS_EMPTY": "Aucune alerte enregistrée pour le moment.",
     "EDIT_FILTER": "Modifier",
-    "DELETE_FILTER": "Supprimer"
+    "DELETE_FILTER": "Supprimer",
+    "CONFIRM_DELETE_CLOSE": "Fermer",
+    "CONFIRM_DELETE_TITLE": "Supprimer cette demande ?",
+    "CONFIRM_DELETE_TEXT": "La demande auprès de {{nom}} sera retirée de votre tableau de bord. Vous pourrez la retrouver dans l'onglet « Archivées ».",
+    "CONFIRM_DELETE_CANCEL": "Annuler",
+    "CONFIRM_DELETE_CONFIRM": "Supprimer la demande"
   }
 }

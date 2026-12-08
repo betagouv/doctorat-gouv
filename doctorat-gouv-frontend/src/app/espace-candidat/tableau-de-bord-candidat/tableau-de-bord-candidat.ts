@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -33,6 +33,10 @@ export class TableauDeBordCandidat implements OnInit {
   archivesRefusees: MiseEnRelationDto[] = [];
   archivageEnCours = new Set<number>();
   desarchivageEnCours = new Set<number>();
+
+  /** Demande en attente de confirmation de suppression (ticket 224). */
+  demandeASupprimer: MiseEnRelationDto | null = null;
+  @ViewChild('dialogSuppression') dialogSuppression?: ElementRef<HTMLDialogElement>;
 
   savedFilters: any[] = [];
   alertsExpanded = true;
@@ -266,9 +270,34 @@ export class TableauDeBordCandidat implements OnInit {
     }
   }
 
-  archiver(item: MiseEnRelationDto, event: Event): void {
+  /** Ouvre la modale de confirmation avant archivage (ticket 224). */
+  demanderSuppression(item: MiseEnRelationDto, event: Event): void {
     event.stopPropagation();
     event.preventDefault();
+    if (this.archivageEnCours.has(item.id)) {
+      return;
+    }
+    this.demandeASupprimer = item;
+    this.dialogSuppression?.nativeElement.showModal();
+  }
+
+  annulerSuppression(): void {
+    this.demandeASupprimer = null;
+    this.dialogSuppression?.nativeElement.close();
+  }
+
+  confirmerSuppression(): void {
+    const item = this.demandeASupprimer;
+    this.dialogSuppression?.nativeElement.close();
+    this.demandeASupprimer = null;
+    if (!item) {
+      return;
+    }
+    this.supprimerDemande(item);
+  }
+
+  /** Appel API d'archivage, déclenché uniquement après confirmation. */
+  private supprimerDemande(item: MiseEnRelationDto): void {
     if (this.archivageEnCours.has(item.id)) {
       return;
     }
