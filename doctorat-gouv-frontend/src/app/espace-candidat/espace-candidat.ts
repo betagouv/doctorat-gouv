@@ -42,7 +42,7 @@ export class EspaceCandidat implements OnInit, OnDestroy {
 
   private static readonly CV_MAX_SIZE = 1_048_576; // 1 Mo
   private static readonly PIECE_MAX_SIZE = 5_242_880; // 5 Mo
-  private static readonly MAX_PIECES = 5;
+  private static readonly MAX_PIECES = 2;
   private static readonly PHOTO_MAX_SIZE = 2_097_152; // 2 Mo
   private static readonly PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 

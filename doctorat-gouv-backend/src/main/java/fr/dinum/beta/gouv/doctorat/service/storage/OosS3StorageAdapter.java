@@ -16,6 +16,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.CopyObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
@@ -89,6 +90,22 @@ public class OosS3StorageAdapter implements StoragePort, DisposableBean {
             return key;
         } catch (S3Exception e) {
             throw new StorageException("Erreur lors du stockage du fichier (" + e.statusCode() + ")", e);
+        }
+    }
+
+    @Override
+    public void copy(String sourceKey, String targetKey) {
+        requireKey(sourceKey);
+        requireKey(targetKey);
+        try {
+            s3.copyObject(CopyObjectRequest.builder()
+                    .sourceBucket(bucket)
+                    .sourceKey(sourceKey)
+                    .destinationBucket(bucket)
+                    .destinationKey(targetKey)
+                    .build());
+        } catch (S3Exception e) {
+            throw new StorageException("Erreur lors de la copie du fichier (" + e.statusCode() + ")", e);
         }
     }
 

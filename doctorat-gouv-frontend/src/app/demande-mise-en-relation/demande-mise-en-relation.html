@@ -74,6 +74,44 @@
 					</p>
 				</div>
 
+				<!-- Documents joints à cette demande (ticket 196) -->
+				<section class="documents-section">
+					<h3 class="form-section-title">Vos documents joints</h3>
+					<p class="form-description">
+						Sélectionnez les documents à transmettre à cette direction de thèse.
+						Vous pouvez ajouter un document propre à ce sujet : il ne sera joint qu'à cette demande.
+					</p>
+
+					<p *ngIf="isLoadingDocuments" class="form-description">Chargement de vos documents...</p>
+
+					<div class="document-row" *ngIf="cv">
+						<input type="checkbox" id="doc-cv" [checked]="cvSelectionne"
+						       (change)="basculerCv()" [disabled]="formulaireDesactive">
+						<label for="doc-cv">{{ cv.filename }} ({{ formatTaille(cv.size) }})</label>
+						<button type="button" class="doc-view" (click)="ouvrirCv()">Voir</button>
+					</div>
+
+					<div class="document-row" *ngFor="let piece of pieces; let i = index">
+						<input type="checkbox" [id]="'doc-piece-' + i" [checked]="piecesSelectionnees.has(i)"
+						       (change)="basculerPiece(i)" [disabled]="formulaireDesactive">
+						<label [for]="'doc-piece-' + i">{{ piece.filename }} ({{ formatTaille(piece.size) }})</label>
+						<button type="button" class="doc-view" (click)="ouvrirPiece(i)">Voir</button>
+					</div>
+
+					<div class="fr-upload-group document-add" *ngIf="!formulaireDesactive && nbDocumentsSelectionnes < 2">
+						<label class="fr-label" for="doc-nouveau">Ajouter un document pour cette demande</label>
+						<input class="fr-upload" type="file" id="doc-nouveau" accept=".pdf,application/pdf"
+						       (change)="onNouveauDocument($event)">
+					</div>
+
+					<div class="document-row" *ngIf="nouveauDocument">
+						<span>{{ nouveauDocument.name }} — joint uniquement à cette demande</span>
+						<button type="button" class="doc-view" (click)="retirerNouveauDocument()">Retirer</button>
+					</div>
+
+					<p class="fr-error-text" *ngIf="documentErreur" role="alert">{{ documentErreur }}</p>
+				</section>
+
 				<!-- Consentement RGPD -->
 				<div class="form-field rgpd-field">
 					<div class="fr-checkbox-group">

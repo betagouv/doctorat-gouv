@@ -270,7 +270,7 @@
               <p class="ec-competences__empty" *ngIf="pieces.length === 0">
                 {{ 'ESPACE_CANDIDAT.NO_PIECE' | translate }}
               </p>
-              <div *ngIf="pieces.length < 5">
+              <div *ngIf="pieces.length < 2">
                 <label class="ec-btn-secondary" for="ajouter-pieces">{{ 'ESPACE_CANDIDAT.ADD_PIECES' | translate }}</label>
                 <input class="fr-sr-only" type="file" id="ajouter-pieces" accept=".pdf,application/pdf" multiple
                        (change)="onAjouterPieces($event)" [disabled]="isAddingPieces" />

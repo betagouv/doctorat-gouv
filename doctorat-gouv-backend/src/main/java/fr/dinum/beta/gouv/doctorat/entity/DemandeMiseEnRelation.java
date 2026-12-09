@@ -1,14 +1,19 @@
 package fr.dinum.beta.gouv.doctorat.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -63,6 +68,16 @@ public class DemandeMiseEnRelation {
 
     @Column(name = "explication_refus", columnDefinition = "TEXT")
     private String explicationRefus;
+
+    /** Clé objet du CV figé sur la demande (snapshot indépendant du profil). */
+    @Column(name = "cv_key")
+    private String cvKey;
+
+    /** Clés objet des pièces figsées sur la demande (snapshot indépendant du profil). */
+    @ElementCollection
+    @CollectionTable(name = "demande_piece_key", joinColumns = @JoinColumn(name = "demande_id"))
+    @Column(name = "piece_key")
+    private List<String> pieceKeys = new ArrayList<>();
 
     public DemandeMiseEnRelation() {
     }
@@ -188,5 +203,21 @@ public class DemandeMiseEnRelation {
 
     public void setExplicationRefus(String explicationRefus) {
         this.explicationRefus = explicationRefus;
+    }
+
+    public String getCvKey() {
+        return cvKey;
+    }
+
+    public void setCvKey(String cvKey) {
+        this.cvKey = cvKey;
+    }
+
+    public List<String> getPieceKeys() {
+        return pieceKeys;
+    }
+
+    public void setPieceKeys(List<String> pieceKeys) {
+        this.pieceKeys = pieceKeys != null ? pieceKeys : new ArrayList<>();
     }
 }

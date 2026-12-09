@@ -5,6 +5,8 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
+import { CandidatService } from '../services/candidat.service';
+import { FichierCandidat } from '../models/profil.model';
 import { DemandeMiseEnRelationContextService } from '../services/demande-mise-en-relation-context.service';
 import { environment } from '../../environments/environment';
 
@@ -37,12 +39,23 @@ export class DemandeMiseEnRelation implements OnInit {
 	idPropositionThese: number | null = null;
 	demandeId: number | null = null;
 
+	// Documents joints à cette demande (ticket 196)
+	cv: FichierCandidat | null = null;
+	pieces: FichierCandidat[] = [];
+	cvSelectionne = true;
+	piecesSelectionnees = new Set<number>();
+	nouveauDocument: File | null = null;
+	documentErreur: string | null = null;
+	isLoadingDocuments = true;
+	private objectUrls: string[] = [];
+
 	constructor(
 		private fb: FormBuilder,
 		private titleService: Title,
 		private router: Router,
 		private http: HttpClient,
 		private authService: AuthService,
+		private candidatService: CandidatService,
 		private contextService: DemandeMiseEnRelationContextService
 	) {
 		this.demandeForm = this.fb.group({
@@ -69,6 +82,7 @@ export class DemandeMiseEnRelation implements OnInit {
 			return;
 		}
 
+		this.chargerDocuments();
 		this.chargerDemandeExistante();
 	}
 
@@ -99,6 +113,120 @@ export class DemandeMiseEnRelation implements OnInit {
 		}
 	}
 
+	/** Charge les documents du profil (tout sélectionné par défaut). */
+	chargerDocuments(): void {
+		this.candidatService.getProfil().subscribe({
+			next: (profil) => {
+				this.cv = profil.cv ?? null;
+				this.pieces = profil.pieces ?? [];
+				this.cvSelectionne = !!this.cv;
+				this.piecesSelectionnees = new Set(this.pieces.map((_, i) => i));
+				this.isLoadingDocuments = false;
+			},
+			error: () => {
+				this.isLoadingDocuments = false;
+			}
+		});
+	}
+
+	formatTaille(bytes: number | null | undefined): string {
+		if (!bytes) return '0 o';
+		if (bytes < 1024) return `${bytes} o`;
+		if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+		return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+	}
+
+	basculerCv(): void {
+		if (this.cvSelectionne) {
+			this.cvSelectionne = false;
+			this.documentErreur = null;
+		} else if (this.nbDocumentsSelectionnes >= 2) {
+			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
+		} else {
+			this.cvSelectionne = true;
+			this.documentErreur = null;
+		}
+	}
+
+	basculerPiece(index: number): void {
+		if (this.piecesSelectionnees.has(index)) {
+			this.piecesSelectionnees.delete(index);
+			this.documentErreur = null;
+			return;
+		}
+		if (this.nbDocumentsSelectionnes >= 2) {
+			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
+			return;
+		}
+		this.piecesSelectionnees.add(index);
+		this.documentErreur = null;
+	}
+
+	private ouvrirBlob(blob: Blob): void {
+		const url = URL.createObjectURL(blob);
+		this.objectUrls.push(url);
+		window.open(url, '_blank', 'noopener');
+	}
+
+	ouvrirCv(): void {
+		this.candidatService.telechargerCv().subscribe({ next: (blob) => this.ouvrirBlob(blob) });
+	}
+
+	ouvrirPiece(index: number): void {
+		this.candidatService.telechargerPiece(index).subscribe({ next: (blob) => this.ouvrirBlob(blob) });
+	}
+
+	onNouveauDocument(event: Event): void {
+		const input = event.target as HTMLInputElement;
+		const fichier = input.files?.[0] ?? null;
+		this.documentErreur = null;
+		this.nouveauDocument = null;
+		if (!fichier) return;
+		if (this.nbDocumentsSelectionnes >= 2) {
+			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
+			input.value = '';
+			return;
+		}
+		if (fichier.type !== 'application/pdf' && !fichier.name.toLowerCase().endsWith('.pdf')) {
+			this.documentErreur = 'Le document doit être au format PDF.';
+			input.value = '';
+			return;
+		}
+		if (fichier.size > 5 * 1024 * 1024) {
+			this.documentErreur = 'Le document ne doit pas dépasser 5 Mo.';
+			input.value = '';
+			return;
+		}
+		this.nouveauDocument = fichier;
+	}
+
+	retirerNouveauDocument(): void {
+		this.nouveauDocument = null;
+		this.documentErreur = null;
+	}
+
+	get nbDocumentsSelectionnes(): number {
+		return (this.cvSelectionne && this.cv ? 1 : 0)
+			+ this.piecesSelectionnees.size
+			+ (this.nouveauDocument ? 1 : 0);
+	}
+
+	private construireFormData(motivations: string, rgpdConsent: boolean): FormData {
+		const demande = {
+			idPropositionThese: this.idPropositionThese,
+			motivations,
+			rgpdConsent,
+			cvSelectionne: this.cvSelectionne,
+			piecesSelectionnees: Array.from(this.piecesSelectionnees),
+		};
+		const formData = new FormData();
+		formData.append('demande', new Blob([JSON.stringify(demande)], { type: 'application/json' }));
+		if (this.nouveauDocument) {
+			formData.append('documents', this.nouveauDocument, this.nouveauDocument.name);
+		}
+		return formData;
+	}
+
 	onSubmit(): void {
 		if (this.isSubmitting || this.formulaireDesactive) return;
 
@@ -111,13 +239,11 @@ export class DemandeMiseEnRelation implements OnInit {
 		this.isSubmitting = true;
 		this.errorMessage = null;
 
-		const payload = {
-			idPropositionThese: this.idPropositionThese,
-			motivations: this.demandeForm.value.motivations,
-			rgpdConsent: this.demandeForm.value.rgpdConsent,
-		};
+		const formData = this.construireFormData(
+			this.demandeForm.value.motivations,
+			this.demandeForm.value.rgpdConsent);
 
-		this.http.post(`${this.apiUrl}/candidat/demande-mise-en-relation`, payload)
+		this.http.post(`${this.apiUrl}/candidat/demande-mise-en-relation`, formData)
 			.subscribe({
 				next: () => {
 					this.isSubmitting = false;
@@ -147,14 +273,12 @@ export class DemandeMiseEnRelation implements OnInit {
 		this.isSubmitting = true;
 		this.errorMessage = null;
 
-		const payload = {
-			idPropositionThese: this.idPropositionThese,
-			motivations: this.demandeForm.value.motivations || '',
-			rgpdConsent: this.demandeForm.value.rgpdConsent || false,
-		};
+		const formData = this.construireFormData(
+			this.demandeForm.value.motivations || '',
+			this.demandeForm.value.rgpdConsent || false);
 
 		this.http.post<{ message: string; id: number }>(
-				`${this.apiUrl}/candidat/demande-mise-en-relation/brouillon`, payload)
+				`${this.apiUrl}/candidat/demande-mise-en-relation/brouillon`, formData)
 			.subscribe({
 				next: (res) => {
 					this.isSubmitting = false;

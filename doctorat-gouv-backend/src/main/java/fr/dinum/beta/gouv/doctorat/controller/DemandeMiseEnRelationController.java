@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import fr.dinum.beta.gouv.doctorat.dto.DemandeCandidatDetailResponse;
 import fr.dinum.beta.gouv.doctorat.dto.DemandeMiseEnRelationRequest;
@@ -29,6 +31,8 @@ import fr.dinum.beta.gouv.doctorat.dto.TableauDeBordCandidatItemDto;
 import fr.dinum.beta.gouv.doctorat.entity.DemandeMiseEnRelation;
 import fr.dinum.beta.gouv.doctorat.service.DemandeMiseEnRelationService;
 import fr.dinum.beta.gouv.doctorat.service.EchangeService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.validation.Valid;
 
 @RestController
@@ -40,6 +44,7 @@ public class DemandeMiseEnRelationController {
     private final DemandeMiseEnRelationService service;
     private final EchangeService echangeService;
     private final Environment environment;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public DemandeMiseEnRelationController(DemandeMiseEnRelationService service,
                                            EchangeService echangeService,
@@ -85,16 +90,18 @@ public class DemandeMiseEnRelationController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/brouillon")
+    @PostMapping(value = "/brouillon", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DemandeMiseEnRelationResponse> sauvegarderBrouillon(
-            @RequestBody DemandeMiseEnRelationRequest request) {
+            @RequestParam("demande") String demandeJson,
+            @RequestParam(value = "documents", required = false) List<MultipartFile> documents) {
 
         String userId = getCurrentUserId();
+        DemandeMiseEnRelationRequest request = parseDemande(demandeJson);
         log.info("Sauvegarde brouillon pour candidat {} et thèse {}", userId, request.getIdPropositionThese());
 
         validateRequest(request);
 
-        DemandeMiseEnRelation demande = service.sauvegarderBrouillon(userId, request);
+        DemandeMiseEnRelation demande = service.sauvegarderBrouillon(userId, request, documents);
 
         DemandeMiseEnRelationResponse response = new DemandeMiseEnRelationResponse(
                 "Brouillon enregistré", true);
@@ -143,16 +150,18 @@ public class DemandeMiseEnRelationController {
         }
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DemandeMiseEnRelationResponse> envoyerDemande(
-            @RequestBody DemandeMiseEnRelationRequest request) {
+            @RequestParam("demande") String demandeJson,
+            @RequestParam(value = "documents", required = false) List<MultipartFile> documents) {
 
         String userId = getCurrentUserId();
+        DemandeMiseEnRelationRequest request = parseDemande(demandeJson);
         log.info("Envoi demande pour candidat {} et thèse {}", userId, request.getIdPropositionThese());
 
         validateRequest(request);
 
-        service.envoyerDemande(userId, request);
+        service.envoyerDemande(userId, request, documents);
 
         return ResponseEntity.ok(new DemandeMiseEnRelationResponse(
                 "Demande de mise en relation envoyée avec succès", true));
@@ -222,6 +231,20 @@ public class DemandeMiseEnRelationController {
             return ResponseEntity.status(403).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    private DemandeMiseEnRelationRequest parseDemande(String json) {
+        try {
+            DemandeMiseEnRelationRequest request = objectMapper.readValue(json, DemandeMiseEnRelationRequest.class);
+            if (request == null) {
+                throw new IllegalArgumentException("Format de la demande invalide");
+            }
+            return request;
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Format de la demande invalide");
         }
     }
 

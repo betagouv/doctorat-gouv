@@ -73,7 +73,7 @@
     "PASSWORD_SPECIALS": "The following special characters are allowed: % & < > = |",
     "PASSWORD_TITLE": "Password management",
     "PASSWORD_UPPERCASE": "At least 1 uppercase letter",
-    "PIECES_LABEL": "Supporting documents (PDF, 5 MB max, 5 max)",
+    "PIECES_LABEL": "Supporting documents (PDF, 5 MB max, 2 max)",
     "SHOW_PASSWORD": "Show",
     "SIDEBAR_DASHBOARD": "Dashboard",
     "SIDEBAR_PHOTO_UPLOADING": "Uploading photo",

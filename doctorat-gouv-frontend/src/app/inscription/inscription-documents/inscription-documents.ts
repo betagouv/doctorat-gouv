@@ -10,7 +10,7 @@ import { estSituationPartenaire } from '../../models/profil.model';
 
 const CV_MAX_SIZE = 1 * 1024 * 1024;        // 1 Mo
 const PIECE_MAX_SIZE = 5 * 1024 * 1024;     // 5 Mo
-const MAX_PIECES = 5;
+const MAX_PIECES = 2;
 
 interface PieceSelectionnee {
   file: File;

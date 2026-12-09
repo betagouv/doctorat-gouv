@@ -6,6 +6,12 @@ public class DemandeMiseEnRelationRequest {
     private String motivations;
     private Boolean rgpdConsent;
 
+    /** CV du profil à joindre à cette demande (snapshot). */
+    private Boolean cvSelectionne;
+
+    /** Index des pièces du profil à joindre à cette demande (snapshot). */
+    private java.util.List<Integer> piecesSelectionnees;
+
     public long getIdPropositionThese() {
         return idPropositionThese;
     }
@@ -28,5 +34,21 @@ public class DemandeMiseEnRelationRequest {
 
     public void setRgpdConsent(Boolean rgpdConsent) {
         this.rgpdConsent = rgpdConsent;
+    }
+
+    public Boolean getCvSelectionne() {
+        return cvSelectionne;
+    }
+
+    public void setCvSelectionne(Boolean cvSelectionne) {
+        this.cvSelectionne = cvSelectionne;
+    }
+
+    public java.util.List<Integer> getPiecesSelectionnees() {
+        return piecesSelectionnees;
+    }
+
+    public void setPiecesSelectionnees(java.util.List<Integer> piecesSelectionnees) {
+        this.piecesSelectionnees = piecesSelectionnees;
     }
 }

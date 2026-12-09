@@ -1,16 +1,19 @@
 package fr.dinum.beta.gouv.doctorat.service;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
@@ -27,6 +30,7 @@ import fr.dinum.beta.gouv.doctorat.repository.MessageEchangeRepository;
 import fr.dinum.beta.gouv.doctorat.repository.ProfilCandidatRepository;
 import fr.dinum.beta.gouv.doctorat.repository.ProfilDirecteurTheseRepository;
 import fr.dinum.beta.gouv.doctorat.repository.UtilisateurRepository;
+import fr.dinum.beta.gouv.doctorat.service.storage.StoragePort;
 
 @Service
 public class DemandeMiseEnRelationService {
@@ -52,6 +56,7 @@ public class DemandeMiseEnRelationService {
     private final ProfilDirecteurTheseRepository profilDtRepository;
     private final MessageEchangeRepository messageRepository;
     private final BrevoEmailService emailService;
+    private final StoragePort storage;
 
     public DemandeMiseEnRelationService(
             PropositionTheseService propositionTheseService,
@@ -60,7 +65,8 @@ public class DemandeMiseEnRelationService {
             ProfilCandidatRepository profilCandidatRepository,
             ProfilDirecteurTheseRepository profilDtRepository,
             MessageEchangeRepository messageRepository,
-            BrevoEmailService emailService) {
+            BrevoEmailService emailService,
+            StoragePort storage) {
         this.propositionTheseService = propositionTheseService;
         this.utilisateurRepository = utilisateurRepository;
         this.demandeRepository = demandeRepository;
@@ -68,6 +74,7 @@ public class DemandeMiseEnRelationService {
         this.profilDtRepository = profilDtRepository;
         this.messageRepository = messageRepository;
         this.emailService = emailService;
+        this.storage = storage;
     }
 
     /**
@@ -381,7 +388,76 @@ public class DemandeMiseEnRelationService {
     /**
      * Sauvegarde ou met à jour la demande en statut BROUILLON.
      */
-    public DemandeMiseEnRelation sauvegarderBrouillon(String userId, DemandeMiseEnRelationRequest request) {
+    /**
+     * Ticket 196 : fige sur la demande les documents joints choisis par le candidat.
+     * Les objets sont copiés sous des clés propres à la demande : modifier le profil
+     * ensuite (ou supprimer l'objet source) n'affecte pas cette demande.
+     */
+    private void figerDocuments(DemandeMiseEnRelation demande, String userId,
+                                DemandeMiseEnRelationRequest request,
+                                List<MultipartFile> nouveauxDocuments) {
+        ProfilCandidat profil = profilCandidatRepository.findByUtilisateurId(userId).orElse(null);
+        List<String> pieceKeys = new ArrayList<>();
+
+        if (Boolean.TRUE.equals(request.getCvSelectionne())
+                && profil != null && profil.getCvFilename() != null && !profil.getCvFilename().isBlank()) {
+            String cible = "demandes/" + UUID.randomUUID() + "/cv" + suffixePdf(profil.getCvFilename());
+            storage.copy(profil.getCvFilename(), cible);
+            demande.setCvKey(cible);
+        }
+
+        List<Integer> indexes = request.getPiecesSelectionnees();
+        if (indexes != null && profil != null && profil.getPiecesFilenames() != null) {
+            for (Integer index : indexes) {
+                if (index == null || index < 0 || index >= profil.getPiecesFilenames().size()) {
+                    continue;
+                }
+                String source = profil.getPiecesFilenames().get(index);
+                if (source == null || source.isBlank()) {
+                    continue;
+                }
+                String cible = "demandes/" + UUID.randomUUID() + "/piece" + suffixePdf(source);
+                storage.copy(source, cible);
+                pieceKeys.add(cible);
+            }
+        }
+
+        if (nouveauxDocuments != null) {
+            for (MultipartFile fichier : nouveauxDocuments) {
+                if (fichier == null || fichier.isEmpty()) {
+                    continue;
+                }
+                if (fichier.getSize() > 5 * 1024 * 1024L) {
+                    throw new IllegalArgumentException("Un document joint dépasse 5 Mo");
+                }
+                final byte[] contenu;
+                try {
+                    contenu = fichier.getBytes();
+                } catch (IOException e) {
+                    throw new IllegalStateException("Lecture du document joint impossible", e);
+                }
+                if (contenu.length < 5 || contenu[0] != '%' || contenu[1] != 'P'
+                        || contenu[2] != 'D' || contenu[3] != 'F' || contenu[4] != '-') {
+                    throw new IllegalArgumentException("Le format PDF est requis pour les documents joints");
+                }
+                String nom = fichier.getOriginalFilename() == null ? "document.pdf" : fichier.getOriginalFilename();
+                String cible = "demandes/" + UUID.randomUUID() + "/piece_"
+                        + nom.replaceAll("[^a-zA-Z0-9._-]", "_");
+                storage.store(cible, contenu, "application/pdf");
+                pieceKeys.add(cible);
+            }
+        }
+
+        demande.setPieceKeys(pieceKeys);
+    }
+
+    private static String suffixePdf(String key) {
+        String nom = StoragePort.displayName(key);
+        return nom != null && nom.toLowerCase().endsWith(".pdf") ? "_" + nom : ".pdf";
+    }
+
+    public DemandeMiseEnRelation sauvegarderBrouillon(String userId, DemandeMiseEnRelationRequest request,
+                                                       List<MultipartFile> nouveauxDocuments) {
         Optional<DemandeMiseEnRelation> existing = demandeRepository
                 .findByCandidatIdAndPropositionTheseId(userId, request.getIdPropositionThese());
 
@@ -405,6 +481,8 @@ public class DemandeMiseEnRelationService {
         }
 
         DemandeMiseEnRelation saved = demandeRepository.save(demande);
+        figerDocuments(saved, userId, request, nouveauxDocuments);
+        saved = demandeRepository.save(saved);
         log.info("Brouillon sauvegardé (id={}) pour candidat {} et thèse {}",
                 saved.getId(), userId, request.getIdPropositionThese());
         return saved;
@@ -413,7 +491,8 @@ public class DemandeMiseEnRelationService {
     /**
      * Met à jour la demande en statut CREE et envoie les emails.
      */
-    public void envoyerDemande(String userId, DemandeMiseEnRelationRequest request) {
+    public void envoyerDemande(String userId, DemandeMiseEnRelationRequest request,
+                               List<MultipartFile> nouveauxDocuments) {
         Optional<DemandeMiseEnRelation> existing = demandeRepository
                 .findByCandidatIdAndPropositionTheseId(userId, request.getIdPropositionThese());
 
@@ -436,6 +515,8 @@ public class DemandeMiseEnRelationService {
                     StatutDemandeMiseEnRelation.CREE);
         }
 
+        demandeRepository.save(demande);
+        figerDocuments(demande, userId, request, nouveauxDocuments);
         demandeRepository.save(demande);
         log.info("Demande envoyée (id={}) pour candidat {} et thèse {}",
                 demande.getId(), userId, request.getIdPropositionThese());

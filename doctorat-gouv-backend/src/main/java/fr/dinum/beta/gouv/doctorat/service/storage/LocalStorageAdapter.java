@@ -46,6 +46,21 @@ public class LocalStorageAdapter implements StoragePort {
     }
 
     @Override
+    public void copy(String sourceKey, String targetKey) {
+        try {
+            Path source = resolve(sourceKey);
+            if (!Files.isRegularFile(source)) {
+                throw new StorageNotFoundException(sourceKey);
+            }
+            Path target = resolve(targetKey);
+            Files.createDirectories(target.getParent());
+            Files.copy(source, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new StorageException("Erreur lors de la copie du fichier", e);
+        }
+    }
+
+    @Override
     public InputStream open(String key) {
         Path target = resolve(key);
         if (!Files.isRegularFile(target)) {

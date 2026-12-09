@@ -541,11 +541,18 @@ public class DirecteurTheseService {
                 dto.setCandidatCivilite(profilCandidat.getCivilite());
                 dto.setCandidatSituation(profilCandidat.getSituation());
                 dto.setCandidatTelephone(profilCandidat.getTelephone());
-                dto.setCandidatCvFilename(displayFilename(profilCandidat.getCvFilename()));
-                dto.setCandidatCvSize(fileSize(profilCandidat.getCvFilename()));
-                if (profilCandidat.getPiecesFilenames() != null) {
+                // Ticket 196 : le détail affiche les documents figés sur la demande.
+                boolean snapshot = (d.getCvKey() != null && !d.getCvKey().isBlank())
+                        || (d.getPieceKeys() != null && !d.getPieceKeys().isEmpty());
+                String cvKey = snapshot ? d.getCvKey() : profilCandidat.getCvFilename();
+                dto.setCandidatCvFilename(displayFilename(cvKey));
+                dto.setCandidatCvSize(fileSize(cvKey));
+                List<String> piecesKeys = snapshot
+                        ? (d.getPieceKeys() != null ? d.getPieceKeys() : List.of())
+                        : (profilCandidat.getPiecesFilenames() != null ? profilCandidat.getPiecesFilenames() : List.of());
+                if (!piecesKeys.isEmpty()) {
                     List<DemandeDtResponse.FichierCandidatDto> pieces = new ArrayList<>();
-                    for (String piece : profilCandidat.getPiecesFilenames()) {
+                    for (String piece : piecesKeys) {
                         pieces.add(new DemandeDtResponse.FichierCandidatDto(displayFilename(piece), fileSize(piece)));
                     }
                     dto.setCandidatPieces(pieces);
@@ -839,18 +846,32 @@ public class DirecteurTheseService {
             || Boolean.TRUE.equals(d.getArchivee())) {
             throw new IllegalArgumentException("Fichier introuvable");
         }
-        ProfilCandidat profilCandidat = profilCandidatRepository.findByUtilisateurId(d.getCandidatId()).orElse(null);
-        if (profilCandidat == null) {
-            throw new IllegalArgumentException("Fichier introuvable");
-        }
-        String path;
-        if ("cv".equalsIgnoreCase(type)) {
-            path = profilCandidat.getCvFilename();
-        } else if ("piece".equalsIgnoreCase(type) && index != null
-            && profilCandidat.getPiecesFilenames() != null
-            && index >= 0 && index < profilCandidat.getPiecesFilenames().size()) {
-            path = profilCandidat.getPiecesFilenames().get(index);
+        // Ticket 196 : les documents figés sur la demande priment. Repli sur le
+        // profil uniquement pour les demandes antérieures au snapshot.
+        boolean snapshot = (d.getCvKey() != null && !d.getCvKey().isBlank())
+                || (d.getPieceKeys() != null && !d.getPieceKeys().isEmpty());
+        String path = null;
+        if (snapshot) {
+            if ("cv".equalsIgnoreCase(type)) {
+                path = d.getCvKey();
+            } else if ("piece".equalsIgnoreCase(type) && index != null
+                    && d.getPieceKeys() != null && index >= 0 && index < d.getPieceKeys().size()) {
+                path = d.getPieceKeys().get(index);
+            }
         } else {
+            ProfilCandidat profilCandidat = profilCandidatRepository.findByUtilisateurId(d.getCandidatId()).orElse(null);
+            if (profilCandidat == null) {
+                throw new IllegalArgumentException("Fichier introuvable");
+            }
+            if ("cv".equalsIgnoreCase(type)) {
+                path = profilCandidat.getCvFilename();
+            } else if ("piece".equalsIgnoreCase(type) && index != null
+                && profilCandidat.getPiecesFilenames() != null
+                && index >= 0 && index < profilCandidat.getPiecesFilenames().size()) {
+                path = profilCandidat.getPiecesFilenames().get(index);
+            }
+        }
+        if (path == null || path.isBlank()) {
             throw new IllegalArgumentException("Fichier introuvable");
         }
         boolean present = false;

@@ -25,6 +25,13 @@ public interface StoragePort {
     String store(String key, byte[] content, String contentType);
 
     /**
+     * Copie un objet d'une clé vers une autre. Utilisé pour figer les documents
+     * joints sur une demande : la copie reste valable même si le profil est modifié
+     * ou si l'objet source est supprimé ensuite.
+     */
+    void copy(String sourceKey, String targetKey);
+
+    /**
      * Ouvre un flux de lecture. L'appelant doit le fermer.
      * @throws StorageNotFoundException si la clé n'existe pas
      */

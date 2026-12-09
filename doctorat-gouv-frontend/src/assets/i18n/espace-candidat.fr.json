@@ -73,7 +73,7 @@
     "PASSWORD_SPECIALS": "Les caractères spéciaux suivants sont autorisés % & < > = |",
     "PASSWORD_TITLE": "Gestion du mot de passe",
     "PASSWORD_UPPERCASE": "1 lettre en majuscule",
-    "PIECES_LABEL": "Pièces complémentaires (PDF, 5 Mo max, 5 maximum)",
+    "PIECES_LABEL": "Pièces complémentaires (PDF, 5 Mo max, 2 maximum)",
     "SHOW_PASSWORD": "Afficher",
     "SIDEBAR_DASHBOARD": "Tableau de bord",
     "SIDEBAR_PHOTO_UPLOADING": "Envoi de la photo",

@@ -436,3 +436,39 @@ textarea.fr-input:focus {
     width: 60%;
   }
 }
+
+/* --- Documents joints à la demande (ticket 196) --- */
+.documents-section {
+  margin-bottom: 1.75rem;
+}
+
+.document-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e5e5;
+
+  label, span {
+    flex: 1;
+    font-size: 0.9375rem;
+  }
+}
+
+.doc-view {
+  border: 1px solid #000091;
+  background: #fff;
+  color: #000091;
+  border-radius: 4px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background: #f3f3fd;
+  }
+}
+
+.document-add {
+  margin-top: 1rem;
+}

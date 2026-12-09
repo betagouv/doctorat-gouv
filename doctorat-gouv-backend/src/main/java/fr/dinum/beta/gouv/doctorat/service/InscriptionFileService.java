@@ -27,7 +27,7 @@ public class InscriptionFileService {
 
     private static final long CV_MAX_SIZE = 1_048_576L;       // 1 Mo
     private static final long PIECE_MAX_SIZE = 5_242_880L;    // 5 Mo
-    private static final int MAX_PIECES = 5;
+    private static final int MAX_PIECES = 2;
 
     private final StoragePort storage;
 
