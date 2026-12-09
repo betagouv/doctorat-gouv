@@ -24,7 +24,7 @@ public class ProfilDtResponse {
     private String titre;
     private String precisionTitre;
     private String habilitationRecherche;
-    private String domaineScientifique;
+    private List<String> domaineScientifique;
     private String expertiseMots;
     private List<String> motsCles;
     private String descriptionAxes;
@@ -86,8 +86,8 @@ public class ProfilDtResponse {
     public String getHabilitationRecherche() { return habilitationRecherche; }
     public void setHabilitationRecherche(String habilitationRecherche) { this.habilitationRecherche = habilitationRecherche; }
 
-    public String getDomaineScientifique() { return domaineScientifique; }
-    public void setDomaineScientifique(String domaineScientifique) { this.domaineScientifique = domaineScientifique; }
+    public List<String> getDomaineScientifique() { return domaineScientifique; }
+    public void setDomaineScientifique(List<String> domaineScientifique) { this.domaineScientifique = domaineScientifique; }
 
     public String getExpertiseMots() { return expertiseMots; }
     public void setExpertiseMots(String expertiseMots) { this.expertiseMots = expertiseMots; }

@@ -50,7 +50,7 @@ export interface ProfilDtResponse {
   titre: string | null;
   precisionTitre: string | null;
   habilitationRecherche: string | null;
-  domaineScientifique: string | null;
+  domaineScientifique: string[];
   expertiseMots: string | null;
   motsCles: string[];
   descriptionAxes: string | null;
@@ -73,7 +73,7 @@ export interface ProfilDtUpdateRequest {
   titre: string | null;
   precisionTitre: string | null;
   habilitationRecherche: string | null;
-  domaineScientifique: string | null;
+  domaineScientifique: string[];
   expertiseMots: string | null;
   motsCles: string[];
   descriptionAxes: string | null;

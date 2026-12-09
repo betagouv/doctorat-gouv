@@ -53,7 +53,7 @@ public class ProfilDtUpdateRequest {
     private String habilitationRecherche;
 
     @Size(max = 100, message = "Le domaine scientifique ne doit pas dépasser 100 caractères")
-    private String domaineScientifique;
+    private List<String> domaineScientifique;
 
     @Size(max = 2000, message = "L'expertise ne doit pas dépasser 2000 caractères")
     private String expertiseMots;
@@ -104,8 +104,8 @@ public class ProfilDtUpdateRequest {
     public String getHabilitationRecherche() { return habilitationRecherche; }
     public void setHabilitationRecherche(String habilitationRecherche) { this.habilitationRecherche = habilitationRecherche; }
 
-    public String getDomaineScientifique() { return domaineScientifique; }
-    public void setDomaineScientifique(String domaineScientifique) { this.domaineScientifique = domaineScientifique; }
+    public List<String> getDomaineScientifique() { return domaineScientifique; }
+    public void setDomaineScientifique(List<String> domaineScientifique) { this.domaineScientifique = domaineScientifique; }
 
     public String getExpertiseMots() { return expertiseMots; }
     public void setExpertiseMots(String expertiseMots) { this.expertiseMots = expertiseMots; }

@@ -295,6 +295,77 @@ $font-family: 'Marianne', arial, sans-serif;
   grid-column: 1 / -1;
 }
 
+/* Multi-sélection des domaines scientifiques (ticket 108) */
+.ed-domaines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.ed-domaines .fr-checkbox-group {
+  align-items: flex-start;
+}
+
+.ed-domaines .fr-label {
+  font-weight: 400;
+}
+
+/* Liste déroulante multi-sélection (ticket 108), sur le modèle de la recherche */
+.ed-domaines-dropdown {
+  position: relative;
+}
+
+.ed-domaines-dropdown .dropdown-btn {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.ed-domaines-dropdown .dropdown-btn:hover {
+  border-color: #b5b5b5;
+}
+
+.ed-domaines-dropdown .dropdown-panel {
+  position: absolute;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  margin-top: 4px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-height: 16rem;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.ed-domaines-dropdown .checkbox-list {
+  max-height: 9rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.ed-domaines-dropdown .fr-checkbox-group {
+  margin-bottom: 0.5rem;
+}
+
+.ed-domaines-dropdown .fr-checkbox-group label {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
 /* Champs en lecture */
 .ed-field {
   margin-bottom: 0;

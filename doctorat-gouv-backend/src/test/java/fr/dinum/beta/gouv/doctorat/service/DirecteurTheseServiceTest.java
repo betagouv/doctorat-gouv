@@ -86,7 +86,7 @@ class DirecteurTheseServiceTest {
         profil.setEtablissement("Université X");
         profil.setLaboratoire("Labo Y");
         profil.setEcoleDoctorale("ED Z");
-        profil.setDomaineScientifique("9");
+        profil.setDomaineScientifique(List.of("9"));
         profil.setExpertiseMots("IA pour la santé");
         profil.setMotsCles(new ArrayList<>(List.of("IA", "santé")));
         profil.setDescriptionAxes("Mes axes");
@@ -107,7 +107,7 @@ class DirecteurTheseServiceTest {
         request.setEtablissement("Université X");
         request.setLaboratoire("Labo Y");
         request.setEcoleDoctorale("ED Z");
-        request.setDomaineScientifique("9");
+        request.setDomaineScientifique(List.of("9"));
         request.setExpertiseMots("IA pour la santé");
         request.setMotsCles(new ArrayList<>(List.of("IA", "santé")));
         request.setDescriptionAxes("Mes axes");
@@ -252,7 +252,7 @@ class DirecteurTheseServiceTest {
         assertEquals("Univ. Invitante", response.getEtablissement());
         assertEquals("ED Invitante", response.getEcoleDoctorale());
         assertEquals("Labo Invitant", response.getLaboratoire());
-        assertEquals("Informatique", response.getDomaineScientifique());
+        assertEquals(List.of("Informatique"), response.getDomaineScientifique());
         assertEquals(List.of("etablissement", "ecoleDoctorale", "laboratoire"), response.getChampsVerrouilles());
     }
 
@@ -264,7 +264,7 @@ class DirecteurTheseServiceTest {
         assertEquals("Université X", response.getEtablissement());
         assertEquals("ED Z", response.getEcoleDoctorale());
         assertEquals("Labo Y", response.getLaboratoire());
-        assertEquals("9", response.getDomaineScientifique());
+        assertEquals(List.of("9"), response.getDomaineScientifique());
         assertEquals(List.of(), response.getChampsVerrouilles());
     }
 }

@@ -60,8 +60,10 @@ public class ProfilDirecteurThese {
     @Column(length = 30)
     private String habilitationRecherche;
 
-    @Column(length = 100)
-    private String domaineScientifique;
+    @ElementCollection
+    @CollectionTable(name = "profil_dt_domaines_scientifiques", joinColumns = @JoinColumn(name = "profil_id"))
+    @Column(name = "domaine")
+    private List<String> domaineScientifique = new ArrayList<>();
 
     @Column(length = 2000)
     private String expertiseMots;
@@ -111,8 +113,8 @@ public class ProfilDirecteurThese {
     public String getHabilitationRecherche() { return habilitationRecherche; }
     public void setHabilitationRecherche(String habilitationRecherche) { this.habilitationRecherche = habilitationRecherche; }
 
-    public String getDomaineScientifique() { return domaineScientifique; }
-    public void setDomaineScientifique(String domaineScientifique) { this.domaineScientifique = domaineScientifique; }
+    public List<String> getDomaineScientifique() { return domaineScientifique; }
+    public void setDomaineScientifique(List<String> domaineScientifique) { this.domaineScientifique = domaineScientifique != null ? domaineScientifique : new ArrayList<>(); }
 
     public String getExpertiseMots() { return expertiseMots; }
     public void setExpertiseMots(String expertiseMots) { this.expertiseMots = expertiseMots; }

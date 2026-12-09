@@ -153,7 +153,8 @@ public class DirecteurTheseService {
         profil.setTitre(request.getTitre());
         profil.setPrecisionTitre(request.getPrecisionTitre());
         profil.setHabilitationRecherche(request.getHabilitationRecherche());
-        profil.setDomaineScientifique(request.getDomaineScientifique());
+        profil.setDomaineScientifique(request.getDomaineScientifique() != null
+                ? new ArrayList<>(request.getDomaineScientifique()) : new ArrayList<>());
         profil.setExpertiseMots(request.getExpertiseMots());
         if (request.getMotsCles() != null) {
             profil.setMotsCles(new ArrayList<>(request.getMotsCles()));
@@ -326,7 +327,9 @@ public class DirecteurTheseService {
         offre.setExpertiseMots(profil.getExpertiseMots());
         offre.setMotsCles(motsClesOffre(profil.getMotsCles()));
 
-        offre.setDomaineScientifique(profil.getDomaineScientifique());
+        List<String> domainesOffre = profil.getDomaineScientifique();
+        offre.setDomaineScientifique(domainesOffre != null && !domainesOffre.isEmpty()
+                ? truncate(domainesOffre.get(0), 100) : null);
         offre.setEtablissementLibelle(truncate(profil.getEtablissement(), 250));
         offre.setUniteRechercheLibelle(truncate(profil.getLaboratoire(), 300));
         offre.setEcoleDoctoraleLibelle(truncate(profil.getEcoleDoctorale(), 250));
@@ -980,7 +983,12 @@ public class DirecteurTheseService {
         String etablissement = profil != null ? profil.getEtablissement() : firstNonBlank(sujets, PropositionThese::getEtablissementLibelle);
         String ecoleDoctorale = profil != null ? profil.getEcoleDoctorale() : firstNonBlank(sujets, PropositionThese::getEcoleDoctoraleLibelle);
         String laboratoire = profil != null ? profil.getLaboratoire() : firstNonBlank(sujets, PropositionThese::getUniteRechercheLibelle);
-        String domaineScientifique = profil != null ? profil.getDomaineScientifique() : firstNonBlank(sujets, PropositionThese::getDomaineScientifique);
+        String domaineSujet = firstNonBlank(sujets, PropositionThese::getDomaineScientifique);
+        List<String> domainesScientifiques = profil != null && profil.getDomaineScientifique() != null
+                && !profil.getDomaineScientifique().isEmpty()
+                ? new ArrayList<>(profil.getDomaineScientifique())
+                : (domaineSujet != null && !domaineSujet.isBlank()
+                    ? new ArrayList<>(List.of(domaineSujet)) : new ArrayList<>());
 
         response.setOrcid(profil != null ? profil.getOrcid() : null);
         response.setEtablissement(etablissement);
@@ -990,7 +998,7 @@ public class DirecteurTheseService {
         response.setTitre(profil != null ? profil.getTitre() : null);
         response.setPrecisionTitre(profil != null ? profil.getPrecisionTitre() : null);
         response.setHabilitationRecherche(profil != null ? profil.getHabilitationRecherche() : null);
-        response.setDomaineScientifique(domaineScientifique);
+        response.setDomaineScientifique(domainesScientifiques);
         response.setExpertiseMots(profil != null ? profil.getExpertiseMots() : null);
         response.setMotsCles(profil != null && profil.getMotsCles() != null ? new ArrayList<>(profil.getMotsCles()) : new ArrayList<>());
         response.setDescriptionAxes(profil != null ? profil.getDescriptionAxes() : null);

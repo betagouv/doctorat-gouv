@@ -219,10 +219,10 @@
 
                 <!-- Domaine scientifique -->
                 <div class="fr-select-group ed-form-grid__full">
-                  <label class="fr-label" for="view-domaine-scientifique">Domaine scientifique <span class="required-star">*</span></label>
+                  <label class="fr-label" for="view-domaine-scientifique">Domaine(s) scientifique(s) <span class="required-star">*</span></label>
                   <p class="fr-hint-text">Sélectionnez un ou plusieurs grands domaines scientifiques d'accréditation des écoles doctorales</p>
                   <select class="fr-select" id="view-domaine-scientifique" disabled>
-                    <option>{{ profil.domaineScientifique || '—' }}</option>
+                    <option>{{ profil.domaineScientifique?.join(', ') || '—' }}</option>
                   </select>
                 </div>
 
@@ -398,21 +398,50 @@
 
               <div class="ed-form-grid">
 
-                <!-- Domaine scientifique -->
-                <div class="fr-select-group ed-form-grid__full" [class.fr-select-group--error]="profilForm.get('domaineScientifique')?.invalid && profilForm.get('domaineScientifique')?.touched">
-                  <label class="fr-label" for="edit-domaine-scientifique">Domaine scientifique <span class="required-star">*</span></label>
+                <!-- Domaines scientifiques en multi-sélection (ticket 108) -->
+                <div class="ed-form-grid__full" [class.fr-input-group--error]="profilForm.get('domaineScientifique')?.invalid && profilForm.get('domaineScientifique')?.touched">
+                  <label class="fr-label">Domaine(s) scientifique(s) <span class="required-star">*</span></label>
                   <p class="fr-hint-text">Sélectionnez un ou plusieurs grands domaines scientifiques d'accréditation des écoles doctorales</p>
-                  <select class="fr-select" id="edit-domaine-scientifique" formControlName="domaineScientifique">
-                    <option value="">Sélectionner un domaine</option>
-                    <option value="Informatique">Informatique</option>
-                    <option value="Mathématiques">Mathématiques</option>
-                    <option value="Physique">Physique</option>
-                    <option value="Chimie">Chimie</option>
-                    <option value="Biologie">Biologie</option>
-                    <option value="Sciences de la Terre">Sciences de la Terre</option>
-                    <option value="Sciences de l'ingénieur">Sciences de l'ingénieur</option>
-                    <option value="Sciences de l'homme et de la société">Sciences de l'homme et de la société</option>
-                  </select>
+                  <!-- Interrupteur d'affichage (ticket 108) : liste déroulante par défaut -->
+                  <ng-container *ngIf="affichageSelectMultiple; else domainesCases">
+                    <div class="dropdown-filter ed-domaines-dropdown" #domainesDropdown>
+                      <button type="button" class="dropdown-btn"
+                              [attr.aria-expanded]="domainesOpen"
+                              [attr.aria-controls]="'panel-domaines-scientifiques'"
+                              (click)="toggleDomainesDropdown()">
+                        <span>{{ resumeDomaines() }}</span>
+                        <span class="fr-icon-arrow-down-s-line" aria-hidden="true"></span>
+                      </button>
+
+                      <div class="dropdown-panel" id="panel-domaines-scientifiques" *ngIf="domainesOpen">
+                        <div class="fr-checkbox-group fr-mb-2w">
+                          <input type="checkbox" id="domaines_all"
+                                 [checked]="tousDomainesSelectionnes()"
+                                 (change)="toggleTousDomaines()">
+                          <label for="domaines_all">Tout sélectionner</label>
+                        </div>
+                        <div class="checkbox-list">
+                          <div class="fr-checkbox-group" *ngFor="let domaine of DOMAINES_SCIENTIFIQUES; let i = index">
+                            <input type="checkbox" [id]="'domaine-' + i"
+                                   [checked]="estDomaineSelectionne(domaine)"
+                                   (change)="basculerDomaine(domaine)">
+                            <label [for]="'domaine-' + i">{{ domaine }}</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <ng-template #domainesCases>
+                    <div class="ed-domaines">
+                      <div class="fr-checkbox-group" *ngFor="let domaine of DOMAINES_SCIENTIFIQUES; let i = index">
+                        <input type="checkbox" [id]="'edit-domaine-' + i"
+                               [checked]="estDomaineSelectionne(domaine)"
+                               (change)="basculerDomaine(domaine)">
+                        <label class="fr-label" [for]="'edit-domaine-' + i">{{ domaine }}</label>
+                      </div>
+                    </div>
+                  </ng-template>
                   <p class="fr-error-text" *ngIf="profilForm.get('domaineScientifique')?.invalid && profilForm.get('domaineScientifique')?.touched">Le domaine scientifique est obligatoire.</p>
                 </div>
 

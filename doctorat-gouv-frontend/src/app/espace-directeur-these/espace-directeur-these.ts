@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -35,6 +35,38 @@ export class EspaceDirecteurThese implements OnInit {
   // Flag pour basculer vers l'alignement recommandé (voir docs/ihm/alignement-horizontal.md).
   // Par défaut false : affichage actuel conservé.
   alignementRecommande = true;
+
+  /** true = liste déroulante multi-sélection (comme la recherche), false = cases à cocher. */
+  affichageSelectMultiple = true;
+  /** Ouverture/fermeture de la liste déroulante des domaines. */
+  domainesOpen = false;
+  @ViewChild('domainesDropdown') domainesDropdown?: ElementRef<HTMLElement>;
+
+  /** Ferme la liste quand on clique à l'extérieur ou avec Échap. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.domainesOpen) return;
+    if (this.domainesDropdown && !this.domainesDropdown.nativeElement.contains(event.target as Node)) {
+      this.domainesOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.domainesOpen = false;
+  }
+
+  /** Domaines d'accréditation proposés en multi-sélection (ticket 108). */
+  readonly DOMAINES_SCIENTIFIQUES = [
+    'Informatique',
+    'Mathématiques',
+    'Physique',
+    'Chimie',
+    'Biologie',
+    'Sciences de la Terre',
+    "Sciences de l'ingénieur",
+    "Sciences de l'homme et de la société",
+  ];
 
   etablissements: string[] = [];
   filteredEtablissements: string[] = [];
@@ -101,7 +133,7 @@ export class EspaceDirecteurThese implements OnInit {
       titre: [''],
       precisionTitre: ['', [Validators.maxLength(255)]],
       habilitationRecherche: [''],
-      domaineScientifique: ['', [Validators.required]],
+      domaineScientifique: [[], [Validators.required]],
       expertiseMots: ['', [Validators.required]],
     });
 
@@ -270,7 +302,7 @@ export class EspaceDirecteurThese implements OnInit {
       titre: this.profilForm.value.titre || null,
       precisionTitre: this.profilForm.value.precisionTitre || null,
       habilitationRecherche: this.profilForm.value.habilitationRecherche || null,
-      domaineScientifique: this.profilForm.value.domaineScientifique || null,
+      domaineScientifique: this.profilForm.value.domaineScientifique ?? [],
       expertiseMots: this.profilForm.value.expertiseMots || null,
       motsCles: this.motsCles,
       descriptionAxes: this.profil?.descriptionAxes ?? null,
@@ -366,7 +398,9 @@ export class EspaceDirecteurThese implements OnInit {
       titre: p.titre,
       precisionTitre: p.precisionTitre,
       habilitationRecherche: p.habilitationRecherche,
-      domaineScientifique: p.domaineScientifique,
+      domaineScientifique: Array.isArray(p.domaineScientifique)
+        ? [...p.domaineScientifique]
+        : (p.domaineScientifique ? [p.domaineScientifique] : []),
       expertiseMots: p.expertiseMots,
       motsCles: p.motsCles ?? [],
       descriptionAxes: (this.axesForm.value.descriptionAxes ?? '').trim() || null,
@@ -525,7 +559,9 @@ export class EspaceDirecteurThese implements OnInit {
       titre: data.titre ?? '',
       precisionTitre: data.precisionTitre ?? '',
       habilitationRecherche: data.habilitationRecherche ?? '',
-      domaineScientifique: data.domaineScientifique ?? '',
+      domaineScientifique: Array.isArray(data.domaineScientifique)
+        ? [...data.domaineScientifique]
+        : (data.domaineScientifique ? [data.domaineScientifique] : []),
       expertiseMots: data.expertiseMots ?? '',
     });
     this.motsCles = data.motsCles ? [...data.motsCles] : [];
@@ -596,6 +632,48 @@ export class EspaceDirecteurThese implements OnInit {
 
   hideEcoleSuggestions(): void {
     setTimeout(() => { this.showEcoleSuggestions = false; }, 150);
+  }
+
+  /** Multi-sélection des domaines scientifiques (ticket 108). */
+  estDomaineSelectionne(domaine: string): boolean {
+    const selection: string[] = this.profilForm.get('domaineScientifique')?.value ?? [];
+    return selection.includes(domaine);
+  }
+
+  basculerDomaine(domaine: string): void {
+    const control = this.profilForm.get('domaineScientifique');
+    const selection: string[] = [...(control?.value ?? [])];
+    const index = selection.indexOf(domaine);
+    if (index >= 0) {
+      selection.splice(index, 1);
+    } else {
+      selection.push(domaine);
+    }
+    control?.setValue(selection);
+    control?.markAsTouched();
+  }
+
+  /** Libellé du bouton de la liste déroulante : sélection courante ou invite. */
+  resumeDomaines(): string {
+    const selection: string[] = this.profilForm.get('domaineScientifique')?.value ?? [];
+    return selection.length > 0 ? selection.join(', ') : 'Sélectionner un ou plusieurs domaines';
+  }
+
+  tousDomainesSelectionnes(): boolean {
+    const selection: string[] = this.profilForm.get('domaineScientifique')?.value ?? [];
+    return selection.length === this.DOMAINES_SCIENTIFIQUES.length;
+  }
+
+  toggleTousDomaines(): void {
+    const selection: string[] = this.tousDomainesSelectionnes()
+      ? []
+      : [...this.DOMAINES_SCIENTIFIQUES];
+    this.profilForm.get('domaineScientifique')?.setValue(selection);
+    this.profilForm.get('domaineScientifique')?.markAsTouched();
+  }
+
+  toggleDomainesDropdown(): void {
+    this.domainesOpen = !this.domainesOpen;
   }
 
   addMotCle(): void {
