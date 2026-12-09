@@ -429,7 +429,8 @@
                   <label class="fr-label">Mots-clés</label>
                   <div class="ed-autocomplete">
                     <input class="fr-input" type="text" [(ngModel)]="newMotCle" [ngModelOptions]="{standalone: true}"
-                           placeholder="Ajouter un ou plusieurs mots-clés" (keyup.enter)="addMotCle()" />
+                           placeholder="Ajouter un ou plusieurs mots-clés"
+                           (keydown.enter)="$event.preventDefault(); addMotCle()" />
                     <span class="fr-icon-search-line ed-autocomplete__icon" aria-hidden="true"></span>
                   </div>
                   <div class="ed-tags" *ngIf="motsCles.length > 0">
