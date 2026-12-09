@@ -381,22 +381,6 @@
 
 	  <!-- Bouton Réinitialiser -->
 	  <div class="fr-col-12 fr-col-md-6 fr-text--right reset-all-container">
-		<!-- Enregistrer cette recherche (candidat connecté) -->
-		<ng-container *ngIf="isCandidateConnected()">
-		  <div class="save-search-group">
-		    <button class="fr-btn fr-btn--secondary save-search-btn"
-		            data-testid="save-filters-button"
-		            [disabled]="!canSaveCurrentSearch() || isSearchSaved"
-		            [class.save-search-btn--saved]="isSearchSaved"
-		            (click)="saveCurrentFilters()">
-		      <span class="fr-icon-bookmark-line" *ngIf="!isSearchSaved" aria-hidden="true"></span>
-		      <span class="fr-icon-bookmark-fill" *ngIf="isSearchSaved" aria-hidden="true"></span>
-		      {{ isSearchSaved ? 'Recherche enregistrée' : (editingFilterId ? 'Mettre à jour cette recherche' : 'Enregistrer cette recherche') }}
-		    </button>
-		    <a *ngIf="showDashboardLink" class="save-search-link" (click)="goToDashboard()">Voir dans mon tableau de bord</a>
-		  </div>
-		</ng-container>
-
 		<button class="fr-btn fr-btn--secondary reset-all-btn"
 		        [disabled]="activeFiltersCount === 0"
 		        (click)="resetAllFilters()">
@@ -411,7 +395,21 @@
 
 		</button>
 
-
+		<!-- Enregistrer cette recherche (candidat connecté) -->
+		<ng-container *ngIf="isCandidateConnected()">
+		  <div class="save-search-group">
+		    <button class="fr-btn fr-btn--secondary save-search-btn"
+		            data-testid="save-filters-button"
+		            [disabled]="!canSaveCurrentSearch() || isSearchSaved"
+		            [class.save-search-btn--saved]="isSearchSaved"
+		            (click)="saveCurrentFilters()">
+		      <span class="fr-icon-bookmark-line" *ngIf="!isSearchSaved" aria-hidden="true"></span>
+		      <span class="fr-icon-bookmark-fill" *ngIf="isSearchSaved" aria-hidden="true"></span>
+		      {{ isSearchSaved ? 'Recherche enregistrée' : (editingFilterId ? 'Mettre à jour cette recherche' : 'Enregistrer ces filtres pour plus tard') }}
+		    </button>
+		    <a *ngIf="showDashboardLink" class="save-search-link" (click)="goToDashboard()">Voir dans mon tableau de bord</a>
+		  </div>
+		</ng-container>
 
 	  </div>
 
