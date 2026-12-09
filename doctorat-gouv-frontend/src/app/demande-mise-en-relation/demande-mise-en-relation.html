@@ -76,29 +76,39 @@
 
 				<!-- Documents joints à cette demande (ticket 196) -->
 				<section class="documents-section">
-					<h3 class="form-section-title">Vos documents joints</h3>
+					<h3 class="form-section-title">Documents joints</h3>
 					<p class="form-description">
-						Sélectionnez les documents à transmettre à cette direction de thèse.
-						Vous pouvez ajouter un document propre à ce sujet : il ne sera joint qu'à cette demande.
+						Issus de votre profil. Vous pouvez les remplacer pour cette demande
+						(PDF uniquement ; CV 1 Mo max., document complémentaire 5 Mo max.).
 					</p>
 
 					<p *ngIf="isLoadingDocuments" class="form-description">Chargement de vos documents...</p>
 
-					<div class="document-row" *ngIf="cv">
-						<input type="checkbox" id="doc-cv" [checked]="cvSelectionne"
-						       (change)="basculerCv()" [disabled]="formulaireDesactive">
-						<label for="doc-cv">{{ cv.filename }} ({{ formatTaille(cv.size) }})</label>
-						<button type="button" class="doc-view" (click)="ouvrirCv()">Voir</button>
+					<div class="documents-table" *ngIf="cv || pieces.length > 0">
+						<div class="documents-table__row" *ngIf="cv">
+							<span class="documents-table__label">CV <span class="required-star">*</span></span>
+							<span class="documents-table__file">
+								<a href="#" (click)="ouvrirCv(); $event.preventDefault()">{{ nomDocument('cv', cv.filename) }}</a>
+								<span class="documents-table__size">{{ formatTaille(cv.size) }}</span>
+							</span>
+							<label class="documents-table__action" for="remplacer-cv">Remplacer</label>
+							<input class="fr-sr-only" type="file" id="remplacer-cv" accept=".pdf,application/pdf"
+							       (change)="remplacerCv($event)">
+						</div>
+
+						<div class="documents-table__row" *ngFor="let piece of pieces; let i = index">
+							<span class="documents-table__label">Document complémentaire <span class="required-star">*</span></span>
+							<span class="documents-table__file">
+								<a href="#" (click)="ouvrirPiece(i); $event.preventDefault()">{{ nomDocument('piece_' + i, piece.filename) }}</a>
+								<span class="documents-table__size">{{ formatTaille(piece.size) }}</span>
+							</span>
+							<label class="documents-table__action" [for]="'remplacer-piece-' + i">Remplacer</label>
+							<input class="fr-sr-only" type="file" [id]="'remplacer-piece-' + i" accept=".pdf,application/pdf"
+							       (change)="remplacerPiece(i, $event)">
+						</div>
 					</div>
 
-					<div class="document-row" *ngFor="let piece of pieces; let i = index">
-						<input type="checkbox" [id]="'doc-piece-' + i" [checked]="piecesSelectionnees.has(i)"
-						       (change)="basculerPiece(i)" [disabled]="formulaireDesactive">
-						<label [for]="'doc-piece-' + i">{{ piece.filename }} ({{ formatTaille(piece.size) }})</label>
-						<button type="button" class="doc-view" (click)="ouvrirPiece(i)">Voir</button>
-					</div>
-
-					<div class="fr-upload-group document-add" *ngIf="!formulaireDesactive && nbDocumentsSelectionnes < 2">
+					<div class="fr-upload-group document-add" *ngIf="!formulaireDesactive && nbDocumentsAffiches < 2">
 						<label class="fr-label" for="doc-nouveau">Ajouter un document pour cette demande</label>
 						<input class="fr-upload" type="file" id="doc-nouveau" accept=".pdf,application/pdf"
 						       (change)="onNouveauDocument($event)">

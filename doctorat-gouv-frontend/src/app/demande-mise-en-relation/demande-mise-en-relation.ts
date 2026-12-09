@@ -42,8 +42,8 @@ export class DemandeMiseEnRelation implements OnInit {
 	// Documents joints à cette demande (ticket 196)
 	cv: FichierCandidat | null = null;
 	pieces: FichierCandidat[] = [];
-	cvSelectionne = true;
-	piecesSelectionnees = new Set<number>();
+	/** Remplacements par emplacement ("cv", "piece_<index>"), propres à cette demande. */
+	remplacements = new Map<string, File>();
 	nouveauDocument: File | null = null;
 	documentErreur: string | null = null;
 	isLoadingDocuments = true;
@@ -119,8 +119,6 @@ export class DemandeMiseEnRelation implements OnInit {
 			next: (profil) => {
 				this.cv = profil.cv ?? null;
 				this.pieces = profil.pieces ?? [];
-				this.cvSelectionne = !!this.cv;
-				this.piecesSelectionnees = new Set(this.pieces.map((_, i) => i));
 				this.isLoadingDocuments = false;
 			},
 			error: () => {
@@ -136,29 +134,42 @@ export class DemandeMiseEnRelation implements OnInit {
 		return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
 	}
 
-	basculerCv(): void {
-		if (this.cvSelectionne) {
-			this.cvSelectionne = false;
-			this.documentErreur = null;
-		} else if (this.nbDocumentsSelectionnes >= 2) {
-			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
-		} else {
-			this.cvSelectionne = true;
-			this.documentErreur = null;
-		}
+	/** Nom affiché pour un emplacement : remplacement ou document du profil. */
+	nomDocument(emplacement: string, profilNom: string | null): string {
+		const remplacement = this.remplacements.get(emplacement);
+		return remplacement ? remplacement.name : (profilNom || '');
 	}
 
-	basculerPiece(index: number): void {
-		if (this.piecesSelectionnees.has(index)) {
-			this.piecesSelectionnees.delete(index);
-			this.documentErreur = null;
-			return;
+	remplacerCv(event: Event): void {
+		const fichier = this.extraireFichier(event, 'cv');
+		if (fichier) this.remplacements.set('cv', fichier);
+	}
+
+	remplacerPiece(index: number, event: Event): void {
+		const fichier = this.extraireFichier(event, 'piece_' + index);
+		if (fichier) this.remplacements.set('piece_' + index, fichier);
+	}
+
+	private extraireFichier(event: Event, emplacement: string): File | null {
+		const input = event.target as HTMLInputElement;
+		const fichier = input.files?.[0] ?? null;
+		this.documentErreur = null;
+		if (!fichier) return null;
+		if (fichier.type !== 'application/pdf' && !fichier.name.toLowerCase().endsWith('.pdf')) {
+			this.documentErreur = 'Le document doit être au format PDF.';
+			input.value = '';
+			return null;
 		}
-		if (this.nbDocumentsSelectionnes >= 2) {
-			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
-			return;
+		if (fichier.size > 5 * 1024 * 1024) {
+			this.documentErreur = 'Le document ne doit pas dépasser 5 Mo.';
+			input.value = '';
+			return null;
 		}
-		this.piecesSelectionnees.add(index);
+		return fichier;
+	}
+
+	retirerRemplacement(emplacement: string): void {
+		this.remplacements.delete(emplacement);
 		this.documentErreur = null;
 	}
 
@@ -182,7 +193,7 @@ export class DemandeMiseEnRelation implements OnInit {
 		this.documentErreur = null;
 		this.nouveauDocument = null;
 		if (!fichier) return;
-		if (this.nbDocumentsSelectionnes >= 2) {
+		if (this.nbDocumentsAffiches >= 2) {
 			this.documentErreur = 'Vous pouvez joindre au maximum 2 documents à cette demande.';
 			input.value = '';
 			return;
@@ -205,10 +216,8 @@ export class DemandeMiseEnRelation implements OnInit {
 		this.documentErreur = null;
 	}
 
-	get nbDocumentsSelectionnes(): number {
-		return (this.cvSelectionne && this.cv ? 1 : 0)
-			+ this.piecesSelectionnees.size
-			+ (this.nouveauDocument ? 1 : 0);
+	get nbDocumentsAffiches(): number {
+		return (this.cv ? 1 : 0) + this.pieces.length;
 	}
 
 	private construireFormData(motivations: string, rgpdConsent: boolean): FormData {
@@ -216,13 +225,16 @@ export class DemandeMiseEnRelation implements OnInit {
 			idPropositionThese: this.idPropositionThese,
 			motivations,
 			rgpdConsent,
-			cvSelectionne: this.cvSelectionne,
-			piecesSelectionnees: Array.from(this.piecesSelectionnees),
 		};
 		const formData = new FormData();
 		formData.append('demande', new Blob([JSON.stringify(demande)], { type: 'application/json' }));
+		// Remplacements : le nom de la pièce du FormData porte l'emplacement
+		// ("cv", "piece_<index>") ; le back sait où les replacer.
+		for (const [emplacement, fichier] of this.remplacements) {
+			formData.append('documents', fichier, emplacement);
+		}
 		if (this.nouveauDocument) {
-			formData.append('documents', this.nouveauDocument, this.nouveauDocument.name);
+			formData.append('documents', this.nouveauDocument, 'document');
 		}
 		return formData;
 	}

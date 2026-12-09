@@ -442,17 +442,58 @@ textarea.fr-input:focus {
   margin-bottom: 1.75rem;
 }
 
-.document-row {
+.documents-table {
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.documents-table__row {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #e5e5e5;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
 
-  label, span {
-    flex: 1;
-    font-size: 0.9375rem;
+  & + & {
+    border-top: 1px solid #e5e5e5;
   }
+}
+
+.documents-table__label {
+  flex: 0 0 auto;
+  min-width: 13rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: #161616;
+}
+
+.documents-table__file {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+
+  a {
+    color: #161616;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+}
+
+.documents-table__size {
+  color: #666666;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.documents-table__action {
+  flex: 0 0 auto;
+  color: #000091;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9375rem;
 }
 
 .doc-view {
@@ -471,4 +512,20 @@ textarea.fr-input:focus {
 
 .document-add {
   margin-top: 1rem;
+}
+
+.document-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background: #f6f6fe;
+
+  span {
+    flex: 1;
+    font-size: 0.9375rem;
+  }
 }

@@ -395,24 +395,48 @@ public class DemandeMiseEnRelationService {
      */
     private void figerDocuments(DemandeMiseEnRelation demande, String userId,
                                 DemandeMiseEnRelationRequest request,
-                                List<MultipartFile> nouveauxDocuments) {
+                                List<MultipartFile> documents) {
         ProfilCandidat profil = profilCandidatRepository.findByUtilisateurId(userId).orElse(null);
         List<String> pieceKeys = new ArrayList<>();
 
-        if (Boolean.TRUE.equals(request.getCvSelectionne())
+        // Le nom de la pièce du FormData porte l'emplacement : "cv", "piece_<index>",
+        // ou "document" pour un nouveau document propre à la demande.
+        Map<String, MultipartFile> parEmplacement = new HashMap<>();
+        if (documents != null) {
+            for (MultipartFile fichier : documents) {
+                if (fichier == null || fichier.isEmpty()) {
+                    continue;
+                }
+                String emplacement = fichier.getOriginalFilename() == null
+                        ? "document" : fichier.getOriginalFilename();
+                parEmplacement.put(emplacement, fichier);
+            }
+        }
+
+        // CV : remplacement s'il y en a un, sinon copie du profil.
+        MultipartFile cvRemplace = parEmplacement.get("cv");
+        if (cvRemplace != null) {
+            demande.setCvKey(stockerDocumentDemande(cvRemplace));
+        } else if (!Boolean.FALSE.equals(request.getCvSelectionne())
                 && profil != null && profil.getCvFilename() != null && !profil.getCvFilename().isBlank()) {
             String cible = "demandes/" + UUID.randomUUID() + "/cv" + suffixePdf(profil.getCvFilename());
             storage.copy(profil.getCvFilename(), cible);
             demande.setCvKey(cible);
         }
 
-        List<Integer> indexes = request.getPiecesSelectionnees();
-        if (indexes != null && profil != null && profil.getPiecesFilenames() != null) {
-            for (Integer index : indexes) {
-                if (index == null || index < 0 || index >= profil.getPiecesFilenames().size()) {
+        // Pièces : dans l'ordre des index du profil.
+        if (profil != null && profil.getPiecesFilenames() != null) {
+            for (int i = 0; i < profil.getPiecesFilenames().size(); i++) {
+                MultipartFile remplacement = parEmplacement.get("piece_" + i);
+                if (remplacement != null) {
+                    pieceKeys.add(stockerDocumentDemande(remplacement));
                     continue;
                 }
-                String source = profil.getPiecesFilenames().get(index);
+                if (request.getPiecesSelectionnees() != null
+                        && !request.getPiecesSelectionnees().contains(i)) {
+                    continue;
+                }
+                String source = profil.getPiecesFilenames().get(i);
                 if (source == null || source.isBlank()) {
                     continue;
                 }
@@ -422,33 +446,40 @@ public class DemandeMiseEnRelationService {
             }
         }
 
-        if (nouveauxDocuments != null) {
-            for (MultipartFile fichier : nouveauxDocuments) {
-                if (fichier == null || fichier.isEmpty()) {
-                    continue;
-                }
-                if (fichier.getSize() > 5 * 1024 * 1024L) {
-                    throw new IllegalArgumentException("Un document joint dépasse 5 Mo");
-                }
-                final byte[] contenu;
-                try {
-                    contenu = fichier.getBytes();
-                } catch (IOException e) {
-                    throw new IllegalStateException("Lecture du document joint impossible", e);
-                }
-                if (contenu.length < 5 || contenu[0] != '%' || contenu[1] != 'P'
-                        || contenu[2] != 'D' || contenu[3] != 'F' || contenu[4] != '-') {
-                    throw new IllegalArgumentException("Le format PDF est requis pour les documents joints");
-                }
-                String nom = fichier.getOriginalFilename() == null ? "document.pdf" : fichier.getOriginalFilename();
-                String cible = "demandes/" + UUID.randomUUID() + "/piece_"
-                        + nom.replaceAll("[^a-zA-Z0-9._-]", "_");
-                storage.store(cible, contenu, "application/pdf");
-                pieceKeys.add(cible);
+        // Nouveaux documents (sans emplacement particulier).
+        for (Map.Entry<String, MultipartFile> entry : parEmplacement.entrySet()) {
+            String emplacement = entry.getKey();
+            if ("cv".equals(emplacement) || emplacement.startsWith("piece_")) {
+                continue;
             }
+            pieceKeys.add(stockerDocumentDemande(entry.getValue()));
         }
 
         demande.setPieceKeys(pieceKeys);
+    }
+
+    /**
+     * Stocke un document joint sous une clé propre à la demande, après validation
+     * du format PDF (magic bytes) et de la taille (5 Mo).
+     */
+    private String stockerDocumentDemande(MultipartFile fichier) {
+        if (fichier.getSize() > 5 * 1024 * 1024L) {
+            throw new IllegalArgumentException("Un document joint dépasse 5 Mo");
+        }
+        final byte[] contenu;
+        try {
+            contenu = fichier.getBytes();
+        } catch (IOException e) {
+            throw new IllegalStateException("Lecture du document joint impossible", e);
+        }
+        if (contenu.length < 5 || contenu[0] != '%' || contenu[1] != 'P'
+                || contenu[2] != 'D' || contenu[3] != 'F' || contenu[4] != '-') {
+            throw new IllegalArgumentException("Le format PDF est requis pour les documents joints");
+        }
+        String nom = fichier.getOriginalFilename() == null ? "document.pdf" : fichier.getOriginalFilename();
+        String cible = "demandes/" + UUID.randomUUID() + "/piece_" + nom.replaceAll("[^a-zA-Z0-9._-]", "_");
+        storage.store(cible, contenu, "application/pdf");
+        return cible;
     }
 
     private static String suffixePdf(String key) {
