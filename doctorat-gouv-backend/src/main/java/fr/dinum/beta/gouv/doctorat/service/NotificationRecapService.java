@@ -15,15 +15,12 @@ import fr.dinum.beta.gouv.doctorat.entity.PropositionThese;
 import fr.dinum.beta.gouv.doctorat.entity.Utilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.FrequenceNotification;
 import fr.dinum.beta.gouv.doctorat.enums.RoleUtilisateur;
-import fr.dinum.beta.gouv.doctorat.enums.SourceThese;
 import fr.dinum.beta.gouv.doctorat.enums.StatutDemandeMiseEnRelation;
 import fr.dinum.beta.gouv.doctorat.repository.DemandeMiseEnRelationRepository;
 import fr.dinum.beta.gouv.doctorat.repository.MessageEchangeRepository;
 import fr.dinum.beta.gouv.doctorat.repository.ProfilCandidatRepository;
 import fr.dinum.beta.gouv.doctorat.repository.ProfilDirecteurTheseRepository;
-import fr.dinum.beta.gouv.doctorat.repository.PropositionTheseRepository;
 import fr.dinum.beta.gouv.doctorat.repository.UtilisateurRepository;
-import fr.dinum.beta.gouv.doctorat.util.EmailUtils;
 
 /**
  * Envoi du récapitulatif : demandes en attente et messages non lus (template Brevo 66).
@@ -48,24 +45,24 @@ public class NotificationRecapService {
     private final UtilisateurRepository utilisateurRepository;
     private final DemandeMiseEnRelationRepository demandeRepository;
     private final MessageEchangeRepository messageRepository;
-    private final PropositionTheseRepository propositionTheseRepository;
     private final ProfilCandidatRepository profilCandidatRepository;
     private final ProfilDirecteurTheseRepository profilDtRepository;
+    private final DirecteurTheseAuthorizationService directeurTheseAuthorizationService;
     private final BrevoEmailService emailService;
 
     public NotificationRecapService(UtilisateurRepository utilisateurRepository,
                                     DemandeMiseEnRelationRepository demandeRepository,
                                     MessageEchangeRepository messageRepository,
-                                    PropositionTheseRepository propositionTheseRepository,
                                     ProfilCandidatRepository profilCandidatRepository,
                                     ProfilDirecteurTheseRepository profilDtRepository,
+                                    DirecteurTheseAuthorizationService directeurTheseAuthorizationService,
                                     BrevoEmailService emailService) {
         this.utilisateurRepository = utilisateurRepository;
         this.demandeRepository = demandeRepository;
         this.messageRepository = messageRepository;
-        this.propositionTheseRepository = propositionTheseRepository;
         this.profilCandidatRepository = profilCandidatRepository;
         this.profilDtRepository = profilDtRepository;
+        this.directeurTheseAuthorizationService = directeurTheseAuthorizationService;
         this.emailService = emailService;
     }
 
@@ -101,8 +98,9 @@ public class NotificationRecapService {
                 .map(p -> p.getCivilite()).orElse("");
         } else if (u.getRole() == RoleUtilisateur.DIRECTEUR_THESE) {
             // Un DT n'est pas lié directement aux demandes : on passe par ses sujets
-            // rattachés (email / ORCID), puis les demandes déposées sur ces sujets.
-            Map<Long, PropositionThese> sujets = findSujetsRattaches(u);
+            // où il est directeur principal (jamais codirecteur, jamais ORCID).
+            Map<Long, PropositionThese> sujets =
+                    directeurTheseAuthorizationService.findSujetsRattaches(u.getId());
             if (sujets.isEmpty()) {
                 return false;
             }
@@ -154,28 +152,4 @@ public class NotificationRecapService {
         }
     }
 
-    private Map<Long, PropositionThese> findSujetsRattaches(Utilisateur utilisateur) {
-        Map<Long, PropositionThese> sujets = new LinkedHashMap<>();
-        String email = EmailUtils.normalize(utilisateur.getEmail());
-        String orcid = profilDtRepository.findByUtilisateurId(utilisateur.getId())
-            .map(p -> p.getOrcid() != null ? p.getOrcid().trim() : null)
-            .filter(s -> !s.isEmpty())
-            .orElse(null);
-        if (email != null) {
-            for (PropositionThese p : propositionTheseRepository.findByDirecteurEmail(email)) {
-                if (p.getId() != null) {
-                    sujets.putIfAbsent(p.getId(), p);
-                }
-            }
-        }
-        if (orcid != null) {
-            for (PropositionThese p : propositionTheseRepository.findByDirecteurOrcid(orcid)) {
-                if (p.getId() != null) {
-                    sujets.putIfAbsent(p.getId(), p);
-                }
-            }
-        }
-        sujets.values().removeIf(p -> p.getSource() == SourceThese.DOCTORAT_GOUV);
-        return sujets;
-    }
 }

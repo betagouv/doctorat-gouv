@@ -76,6 +76,10 @@ class PrcAccountServiceTest {
     }
 
     private static OidcUser oidc() {
+        return oidc("0009-0008-3164-2547");
+    }
+
+    private static OidcUser oidc(String orcid) {
         Instant maintenant = Instant.now();
         Map<String, Object> claims = new HashMap<>();
         claims.put(IdTokenClaimNames.ISS, "856625");
@@ -89,6 +93,9 @@ class PrcAccountServiceTest {
         claims.put("useFirstName", "Marie");
         claims.put("useLastName", "Curie");
         claims.put("personId", "personne-1");
+        if (orcid != null) {
+            claims.put("orcId", orcid);
+        }
         OidcIdToken idToken = new OidcIdToken("jeton-id", maintenant,
                 maintenant.plusSeconds(300), claims);
         return new DefaultOidcUser(List.of(), idToken, new OidcUserInfo(claims));
@@ -101,7 +108,8 @@ class PrcAccountServiceTest {
         when(invitationRepository.existsByEmail(EMAIL)).thenReturn(true);
         when(profilDtEnrichmentService.enrichirDepuisInvitation(EMAIL)).thenReturn(
                 new DonneesProfilDt("Univ Invitante", "ED Invitante", "Labo Invitant",
-                        List.of("Sciences et technologies de l'information et de la communication")));
+                        List.of("Sciences et technologies de l'information et de la communication"),
+                        "0000-0002-1825-0097"));
 
         ResultatConnexionPrc resultat = service.trouverOuCreer(oidc(), RoleUtilisateur.DIRECTEUR_THESE);
 
@@ -118,6 +126,23 @@ class PrcAccountServiceTest {
         assertEquals("Labo Invitant", profil.getLaboratoire());
         assertEquals(List.of("Sciences et technologies de l'information et de la communication"),
                 profil.getDomaineScientifique());
+        // PRC est prioritaire sur l'ORCID issu du sujet ADUM/Amethis.
+        assertEquals("0009-0008-3164-2547", profil.getOrcid());
+    }
+
+    @Test
+    void creationJitDirecteur_orcidPrcAbsent_repliSurLeSujetAdum() {
+        when(utilisateurRepository.findByPrcSub(SUB)).thenReturn(Optional.empty());
+        when(utilisateurRepository.findByEmailIgnoreCaseAndTrim(EMAIL)).thenReturn(Optional.empty());
+        when(invitationRepository.existsByEmail(EMAIL)).thenReturn(true);
+        when(profilDtEnrichmentService.enrichirDepuisInvitation(EMAIL)).thenReturn(
+                new DonneesProfilDt(null, null, null, List.of(), "0000-0002-1825-0097"));
+
+        service.trouverOuCreer(oidc(null), RoleUtilisateur.DIRECTEUR_THESE);
+
+        ArgumentCaptor<ProfilDirecteurThese> captor = ArgumentCaptor.forClass(ProfilDirecteurThese.class);
+        verify(profilDtRepository).save(captor.capture());
+        assertEquals("0000-0002-1825-0097", captor.getValue().getOrcid());
     }
 
     @Test

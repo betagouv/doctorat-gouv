@@ -55,10 +55,11 @@ public class ProfilDtEnrichmentService {
     public record DonneesProfilDt(String etablissement,
                                   String ecoleDoctorale,
                                   String laboratoire,
-                                  List<String> domainesScientifiques) {
+                                  List<String> domainesScientifiques,
+                                  String orcid) {
 
         public static DonneesProfilDt vide() {
-            return new DonneesProfilDt(null, null, null, List.of());
+            return new DonneesProfilDt(null, null, null, List.of(), null);
         }
     }
 
@@ -111,6 +112,7 @@ public class ProfilDtEnrichmentService {
         String ecoleDoctorale = premierNonVide(sujets, PropositionThese::getEcoleDoctoraleLibelle);
         String laboratoire = premierNonVide(sujets, PropositionThese::getUniteRechercheLibelle);
         String domaineBrut = premierNonVide(sujets, PropositionThese::getDomaineScientifique);
+        String orcid = premierNonVide(sujets, PropositionThese::getDirectionTheseOrcid);
 
         List<String> domaines = domaineBrut == null ? List.of() : List.of(libelleDomaine(domaineBrut));
 
@@ -126,7 +128,8 @@ public class ProfilDtEnrichmentService {
                 tronquer(etablissement),
                 tronquer(ecoleDoctorale),
                 tronquer(laboratoire),
-                domaines);
+                domaines,
+                orcid != null && orcid.length() > 30 ? orcid.substring(0, 30) : orcid);
     }
 
     /**

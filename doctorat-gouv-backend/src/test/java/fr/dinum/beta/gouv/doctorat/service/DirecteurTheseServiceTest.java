@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -85,6 +86,7 @@ class DirecteurTheseServiceTest {
         profil.setEtablissement("Université X");
         profil.setLaboratoire("Labo Y");
         profil.setEcoleDoctorale("ED Z");
+        profil.setOrcid("0000-0002-1825-0097");
         profil.setDomaineScientifique(List.of("9"));
         profil.setExpertiseMots("IA pour la santé");
         profil.setMotsCles(new ArrayList<>(List.of("IA", "santé")));
@@ -92,10 +94,10 @@ class DirecteurTheseServiceTest {
         profil.setAxes(new ArrayList<>());
 
         when(utilisateurRepository.findById("dt-1")).thenReturn(Optional.of(utilisateur));
-        when(profilDtRepository.findByUtilisateurId("dt-1")).thenReturn(Optional.of(profil));
+        lenient().when(profilDtRepository.findByUtilisateurId("dt-1")).thenReturn(Optional.of(profil));
 
         DirecteurTheseAuthorizationService authorizationService = new DirecteurTheseAuthorizationService(
-                utilisateurRepository, profilDtRepository, propositionTheseRepository);
+                utilisateurRepository, propositionTheseRepository);
         directeurTheseService = new DirecteurTheseService(
                 utilisateurRepository, profilDtRepository, profilCandidatRepository,
                 propositionTheseRepository, demandeMiseEnRelationRepository, messageRepository,
@@ -135,7 +137,7 @@ class DirecteurTheseServiceTest {
         request.setAxes(new ArrayList<>(List.of(
             axe("Encadrement IA", true, "11111111-2222-4333-8444-555555555555"))));
 
-        when(propositionTheseRepository.findByDirecteurEmail("marie.curie@exemple.fr"))
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
             .thenReturn(List.of());
         when(propositionTheseRepository.findByMatricule("DG-11111111"))
             .thenReturn(Optional.empty());
@@ -180,9 +182,10 @@ class DirecteurTheseServiceTest {
         existante.setMatricule("DG-EXT10000");
         existante.setAxeExternalId("ext-1");
         existante.setSource(SourceThese.DOCTORAT_GOUV);
+        existante.setDirectionTheseEmail("marie.curie@exemple.fr");
         existante.setActive(true);
 
-        when(propositionTheseRepository.findByDirecteurEmail("marie.curie@exemple.fr"))
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
             .thenReturn(List.of(existante));
 
         directeurTheseService.updateProfil("dt-1", request);
@@ -199,7 +202,7 @@ class DirecteurTheseServiceTest {
         ProfilDtUpdateRequest request = baseRequest();
         request.setAxes(new ArrayList<>(List.of(axe("Axe legacy", true, null))));
 
-        when(propositionTheseRepository.findByDirecteurEmail("marie.curie@exemple.fr"))
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
             .thenReturn(List.of());
         when(propositionTheseRepository.findByMatricule(anyString()))
             .thenReturn(Optional.empty());
@@ -230,7 +233,7 @@ class DirecteurTheseServiceTest {
         offre.setActive(true);
         offre.setDirectionTheseEmail("marie.curie@exemple.fr");
 
-        when(propositionTheseRepository.findByDirecteurEmail("marie.curie@exemple.fr"))
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
             .thenReturn(List.of(sujetAdum, offre));
 
         List<SujetDtResponse> offres = directeurTheseService.getOffres("dt-1");
@@ -266,5 +269,47 @@ class DirecteurTheseServiceTest {
         assertEquals("Labo Y", response.getLaboratoire());
         assertEquals(List.of("9"), response.getDomaineScientifique());
         assertEquals(List.of(), response.getChampsVerrouilles());
+    }
+
+    @Test
+    void getSujets_codirecteur_voitLeSujetEnLectureSeuleAvecSesMetadonnees() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(1L);
+        sujet.setSource(SourceThese.ADUM);
+        sujet.setDirectionTheseEmail("principale@exemple.fr");
+        sujet.setCodirectionTheseEmail("marie.curie@exemple.fr");
+        sujet.setEtablissementLibelle("Univ X");
+        sujet.setEcoleDoctoraleLibelle("ED Z");
+        sujet.setUniteRechercheLibelle("Labo Y");
+        when(propositionTheseRepository.findByDirectionOuCodirectionEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        List<SujetDtResponse> sujets = directeurTheseService.getSujets("dt-1");
+
+        assertEquals(1, sujets.size());
+        assertEquals("CODIRECTION", sujets.get(0).getRole());
+        assertEquals("Univ X", sujets.get(0).getEtablissement());
+        assertEquals("ED Z", sujets.get(0).getEcoleDoctorale());
+        assertEquals("Labo Y", sujets.get(0).getLaboratoire());
+    }
+
+    @Test
+    void getDemandes_codirecteur_neVoitAucuneDemande() {
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of());
+
+        assertTrue(directeurTheseService.getDemandes("dt-1").isEmpty());
+    }
+
+    @Test
+    void updateProfil_orcidEnvoyeParLeClient_estIgnore() {
+        ProfilDtUpdateRequest request = baseRequest();
+        request.setOrcid("0000-0000-0000-0000");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of());
+
+        directeurTheseService.updateProfil("dt-1", request);
+
+        assertEquals("0000-0002-1825-0097", profil.getOrcid());
     }
 }

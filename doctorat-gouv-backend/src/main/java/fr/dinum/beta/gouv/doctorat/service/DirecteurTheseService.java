@@ -145,7 +145,8 @@ public class DirecteurTheseService {
             profil.setUtilisateur(utilisateur);
         }
         profil.setCivilite(request.getCivilite());
-        profil.setOrcid(request.getOrcid());
+        // ORCID non modifiable : renseigné à la création depuis PRC ou ADUM/Amethis,
+        // jamais écrasé par une valeur envoyée par le client.
         profil.setEtablissement(request.getEtablissement());
         profil.setLaboratoire(request.getLaboratoire());
         profil.setEcoleDoctorale(request.getEcoleDoctorale());
@@ -225,24 +226,23 @@ public class DirecteurTheseService {
     private void synchroniserOffresAccompagnement(Utilisateur utilisateur, ProfilDirecteurThese profil, String ancienEmail) {
         List<AxeDeRecherche> axes = profil.getAxes() != null ? profil.getAxes() : new ArrayList<>();
         String email = EmailUtils.normalize(utilisateur.getEmail());
-        String orcid = normalizeOrcid(profil.getOrcid());
         LocalDateTime now = LocalDateTime.now();
 
-        // 1. Offres DOCTORAT_GOUV existantes rattachées au directeur
-        // (e-mail actuel + ancien e-mail + ORCID : couvre le changement d'e-mail).
+        // 1. Offres DOCTORAT_GOUV existantes dont le directeur principal est l'utilisateur
+        // (e-mail actuel + ancien e-mail : couvre le changement d'e-mail).
+        // Aucune correspondance par ORCID ni par codirection : un autre directeur ne
+        // doit jamais pouvoir modifier ou désactiver les offres de celui-ci.
         Map<String, PropositionThese> existantesParAxe = new LinkedHashMap<>();
         List<PropositionThese> candidates = new ArrayList<>();
         if (email != null) {
-            candidates.addAll(propositionTheseRepository.findByDirecteurEmail(email));
+            candidates.addAll(propositionTheseRepository.findByDirectionTheseEmail(email));
         }
         if (ancienEmail != null && !ancienEmail.equals(email)) {
-            candidates.addAll(propositionTheseRepository.findByDirecteurEmail(ancienEmail));
-        }
-        if (orcid != null) {
-            candidates.addAll(propositionTheseRepository.findByDirecteurOrcid(orcid));
+            candidates.addAll(propositionTheseRepository.findByDirectionTheseEmail(ancienEmail));
         }
         for (PropositionThese p : candidates) {
-            if (p.getSource() == SourceThese.DOCTORAT_GOUV && p.getAxeExternalId() != null) {
+            if (estOffreDuDirecteur(p, email, ancienEmail)
+                    && p.getSource() == SourceThese.DOCTORAT_GOUV && p.getAxeExternalId() != null) {
                 existantesParAxe.putIfAbsent(p.getAxeExternalId(), p);
             }
         }
@@ -257,6 +257,10 @@ public class DirecteurTheseService {
             String matricule = matriculeOffre(axe.getExternalId());
             PropositionThese offre = propositionTheseRepository.findByMatricule(matricule).orElse(null);
             boolean creation = (offre == null);
+            if (!creation && !estOffreDuDirecteur(offre, email, ancienEmail)) {
+                log.warn("Offre {} ignorée : elle appartient à un autre directeur", matricule);
+                continue;
+            }
             if (creation) {
                 offre = new PropositionThese();
                 offre.setMatricule(matricule);
@@ -288,6 +292,12 @@ public class DirecteurTheseService {
                 }
             }
         }
+    }
+
+    /** Vérifie que l'offre appartient bien au directeur courant (ou à son ancien e-mail). */
+    private static boolean estOffreDuDirecteur(PropositionThese offre, String email, String ancienEmail) {
+        String direction = EmailUtils.normalize(offre.getDirectionTheseEmail());
+        return direction != null && (direction.equals(email) || direction.equals(ancienEmail));
     }
 
     /**
@@ -400,42 +410,42 @@ public class DirecteurTheseService {
     }
 
     /**
-     * Retourne tous les sujets rattachés au directeur de thèse (actifs et inactifs).
-     * Le rattachement se fait par comparaison de l'e-mail et/ou de l'ORCID du DT
-     * avec les champs direction/codirection de la proposition de thèse.
+     * Retourne tous les sujets visibles par le directeur de thèse (actifs et inactifs).
+     *
+     * <p>Lecture seule : sont inclus les sujets où il est directeur principal
+     * <strong>ou</strong> codirecteur. Ce périmètre ne confère aucun droit sur les
+     * demandes, messages ou fichiers : voir {@link DirecteurTheseAuthorizationService#findSujetsRattaches}.</p>
      */
     public List<SujetDtResponse> getSujets(String userId) {
-        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
+        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsVisibles(userId);
         Utilisateur utilisateur = utilisateurRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouvé"));
-        ProfilDirecteurThese profil = profilDtRepository.findByUtilisateurId(userId).orElse(null);
         String email = normalizeEmail(utilisateur.getEmail());
-        String orcid = normalizeOrcid(profil != null ? profil.getOrcid() : null);
 
         List<SujetDtResponse> response = new ArrayList<>();
         for (PropositionThese p : sujets.values()) {
-            response.add(toSujetDtResponse(p, email, orcid));
+            response.add(toSujetDtResponse(p, email));
         }
-        log.info("{} sujet(s) trouvé(s) pour le directeur de thèse {}", response.size(), userId);
+        log.info("{} sujet(s) visible(s) pour le directeur de thèse {}", response.size(), userId);
         return response;
     }
 
     /**
      * Retourne les offres d'accompagnement créées par le directeur de thèse
      * (source DOCTORAT_GOUV, actives et inactives) depuis ses axes contactables.
+     * Périmètre directeur principal uniquement : une offre interne est issue du
+     * profil de son auteur et ne doit pas être visible par un codirecteur.
      */
     public List<SujetDtResponse> getOffres(String userId) {
         Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
         Utilisateur utilisateur = utilisateurRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouvé"));
-        ProfilDirecteurThese profil = profilDtRepository.findByUtilisateurId(userId).orElse(null);
         String email = normalizeEmail(utilisateur.getEmail());
-        String orcid = normalizeOrcid(profil != null ? profil.getOrcid() : null);
 
         List<SujetDtResponse> response = new ArrayList<>();
         for (PropositionThese p : sujets.values()) {
             if (p.getSource() == SourceThese.DOCTORAT_GOUV) {
-                response.add(toSujetDtResponse(p, email, orcid));
+                response.add(toSujetDtResponse(p, email));
             }
         }
         log.info("{} offre(s) d'accompagnement trouvée(s) pour le directeur de thèse {}", response.size(), userId);
@@ -922,7 +932,7 @@ public class DirecteurTheseService {
         log.info("Mot de passe modifié pour le directeur de thèse {}", userId);
     }
 
-    private SujetDtResponse toSujetDtResponse(PropositionThese p, String email, String orcid) {
+    private SujetDtResponse toSujetDtResponse(PropositionThese p, String email) {
         SujetDtResponse dto = new SujetDtResponse();
         dto.setId(p.getId());
         dto.setMatricule(p.getMatricule());
@@ -931,7 +941,7 @@ public class DirecteurTheseService {
         dto.setEcoleDoctorale(p.getEcoleDoctoraleLibelle());
         dto.setLaboratoire(p.getUniteRechercheLibelle());
         dto.setActive(p.getActive());
-        dto.setRole(isDirectionMatch(p, email, orcid) ? "DIRECTION" : "CODIRECTION");
+        dto.setRole(isDirectionMatch(p, email) ? "DIRECTION" : "CODIRECTION");
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         dto.setDateMiseEnLigne(p.getDateMiseEnLigne() != null ? p.getDateMiseEnLigne().format(dateTimeFormatter) : null);
         dto.setDateLimiteCandidature(p.getDateLimiteCandidature() != null ? p.getDateLimiteCandidature().format(dateTimeFormatter) : null);
@@ -939,13 +949,9 @@ public class DirecteurTheseService {
         return dto;
     }
 
-    private boolean isDirectionMatch(PropositionThese p, String email, String orcid) {
-        // Le rattachement par ORCID est désactivé (V1) : on ne compare que l'e-mail.
-        if (email != null
-            && (email.equals(normalizeEmail(p.getDirectionTheseEmail())))) {
-            return true;
-        }
-        return false;
+    /** Différenciation d'affichage uniquement (badge DIRECTION / CODIRECTION). */
+    private boolean isDirectionMatch(PropositionThese p, String email) {
+        return email != null && email.equals(normalizeEmail(p.getDirectionTheseEmail()));
     }
 
     private String normalizeEmail(String email) {

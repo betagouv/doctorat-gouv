@@ -66,6 +66,7 @@ class ProfilDtEnrichmentServiceTest {
         PropositionThese invitation = sujet(1L, SourceThese.ADUM, false, EMAIL, null,
                 LocalDateTime.of(2024, 1, 1, 0, 0), 2024,
                 "Univ Invitante", "ED Invitante", "Labo Invitant", "9");
+        invitation.setDirectionTheseOrcid("0000-0002-1825-0097");
         PropositionThese autre = sujet(2L, SourceThese.AMETHIS, true, EMAIL, null,
                 LocalDateTime.of(2026, 1, 1, 0, 0), 2026,
                 "Univ Autre", "ED Autre", "Labo Autre", "1");
@@ -79,6 +80,7 @@ class ProfilDtEnrichmentServiceTest {
         assertEquals("ED Invitante", donnees.ecoleDoctorale());
         assertEquals("Labo Invitant", donnees.laboratoire());
         assertEquals(List.of(DOMAINE_STIC), donnees.domainesScientifiques());
+        assertEquals("0000-0002-1825-0097", donnees.orcid());
     }
 
     @Test
@@ -100,8 +102,9 @@ class ProfilDtEnrichmentServiceTest {
         assertNull(donnees.ecoleDoctorale());
         assertNull(donnees.laboratoire());
         assertTrue(donnees.domainesScientifiques().isEmpty());
+        assertNull(donnees.orcid());
         // La requête Autorisation (direction OU codirection) ne doit jamais être utilisée ici.
-        verify(propositionTheseRepository, never()).findByDirecteurEmail(anyString());
+        verify(propositionTheseRepository, never()).findByDirectionOuCodirectionEmail(anyString());
     }
 
     @Test

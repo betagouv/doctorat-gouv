@@ -340,7 +340,7 @@ public class PropositionTheseService {
         if (email == null || email.isBlank()) {
             return List.of();
         }
-        return repo.findByDirecteurEmail(email).stream()
+        return repo.findByDirectionTheseEmail(email).stream()
                 .filter(p -> p.getSource() == SourceThese.DOCTORAT_GOUV
                         && Boolean.TRUE.equals(p.getActive())
                         && !p.getId().equals(id))

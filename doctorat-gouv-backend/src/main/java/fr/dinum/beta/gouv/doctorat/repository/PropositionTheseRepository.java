@@ -99,13 +99,19 @@ public interface PropositionTheseRepository extends JpaRepository<PropositionThe
 
     List<PropositionThese> findByIdIn(List<Long> ids);
 
-    /** Sujets où l'e-mail (insensible à la casse) correspond à la direction ou à la codirection. */
+    /**
+     * Sujets où l'e-mail (insensible à la casse) correspond à la direction OU à la codirection.
+     *
+     * <p><strong>Afficage uniquement.</strong> Ne jamais utiliser ce résultat pour autoriser une
+     * action : un codirecteur ne doit pas pouvoir traiter les demandes ni accéder aux données
+     * du directeur principal. Pour l'autorisation, utiliser {@link #findByDirectionTheseEmail}.</p>
+     */
     @Query("""
             SELECT p FROM PropositionThese p
             WHERE LOWER(TRIM(p.directionTheseEmail)) = LOWER(TRIM(:email))
                OR LOWER(TRIM(p.codirectionTheseEmail)) = LOWER(TRIM(:email))
         """)
-    List<PropositionThese> findByDirecteurEmail(@Param("email") String email);
+    List<PropositionThese> findByDirectionOuCodirectionEmail(@Param("email") String email);
 
     /**
      * Sujets où l'e-mail correspond au <strong>directeur principal</strong> uniquement.
@@ -119,14 +125,6 @@ public interface PropositionTheseRepository extends JpaRepository<PropositionThe
             WHERE LOWER(TRIM(p.directionTheseEmail)) = LOWER(TRIM(:email))
         """)
     List<PropositionThese> findByDirectionTheseEmail(@Param("email") String email);
-
-    /** Sujets où l'ORCID correspond à la direction ou à la codirection. */
-    @Query("""
-            SELECT p FROM PropositionThese p
-            WHERE TRIM(p.directionTheseOrcid) = TRIM(:orcid)
-               OR TRIM(p.codirectionTheseOrcid) = TRIM(:orcid)
-        """)
-    List<PropositionThese> findByDirecteurOrcid(@Param("orcid") String orcid);
 
     List<PropositionThese> findByDateMajAfter(LocalDateTime depuis);
     

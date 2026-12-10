@@ -40,6 +40,8 @@ import fr.dinum.beta.gouv.doctorat.util.EmailUtils;
  *   <li>{@code useLastName} / {@code lastName} → {@code nom}</li>
  *   <li>{@code sub} → {@code prcSub} (cle d'unicite)</li>
  *   <li>{@code personId} → {@code prcPersonId}</li>
+ *   <li>{@code orcId} → {@code ProfilDirecteurThese.orcid} pour un directeur de these
+ *       (a defaut, recupere depuis les sujets ADUM/Amethis ; champ non modifiable ensuite)</li>
  * </ul>
  *
  * <p><strong>Regle anti-doublon (jamais de 2e compte pour le meme email) :</strong></p>
@@ -184,6 +186,7 @@ public class PrcAccountService {
         }
 
         String personId = oidc.getClaimAsString("personId");
+        String orcidPrc = oidc.getClaimAsString("orcId");
         String prenom = prenomDe(oidc);
         String nom = nomDe(oidc);
 
@@ -271,9 +274,17 @@ public class PrcAccountService {
             profil.setLaboratoire(donnees.laboratoire());
             profil.setEcoleDoctorale(donnees.ecoleDoctorale());
             profil.setDomaineScientifique(donnees.domainesScientifiques());
+            // ORCID : priorité au claim PRC vérifié, sinon au sujet ADUM/Amethis.
+            String orcid = (orcidPrc != null && !orcidPrc.isBlank())
+                    ? orcidPrc.trim() : donnees.orcid();
+            if (orcid != null && orcid.length() > 30) {
+                orcid = orcid.substring(0, 30);
+            }
+            profil.setOrcid(orcid);
             profilDtRepository.save(profil);
-            log.info("Profil directeur de thèse créé pour le compte PRC {} : établissement={}, école={}, laboratoire={}",
-                    utilisateur.getId(), donnees.etablissement(), donnees.ecoleDoctorale(), donnees.laboratoire());
+            log.info("Profil directeur de thèse créé pour le compte PRC {} : établissement={}, école={}, laboratoire={}, orcid={}",
+                    utilisateur.getId(), donnees.etablissement(), donnees.ecoleDoctorale(),
+                    donnees.laboratoire(), orcid);
         }
 
         // Mail de bienvenue (confirmation) pour un nouveau compte candidat (template 61).

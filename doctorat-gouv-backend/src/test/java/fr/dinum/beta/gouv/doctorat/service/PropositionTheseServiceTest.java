@@ -64,7 +64,7 @@ class PropositionTheseServiceTest {
         sujetAdum.setTypeProposition("proposition");
 
         when(repo.findById(1L)).thenReturn(Optional.of(ref));
-        when(repo.findByDirecteurEmail("dt@exemple.fr"))
+        when(repo.findByDirectionTheseEmail("dt@exemple.fr"))
             .thenReturn(List.of(ref, autre, inactive, sujetAdum));
 
         List<PropositionTheseDto> result = propositionTheseService.findAutresOffresEncadrement(1L);
@@ -117,7 +117,7 @@ class PropositionTheseServiceTest {
         assertEquals("Marie", result.getDirecteur().getPrenom());
         assertEquals("Curie", result.getDirecteur().getNom());
         assertEquals("Directrice de recherche", result.getDirecteur().getTitre());
-        assertEquals("https://exemple.fr/photo.jpg", result.getDirecteur().getPhotoUrl());
+        assertEquals("/api/fichiers/utilisateurs/dt-1/photo", result.getDirecteur().getPhotoUrl());
         assertEquals("IA pour la santé", result.getDirecteur().getExpertiseMots());
         assertEquals("0000-0001-2345-6789", result.getDirecteur().getOrcid());
         assertEquals("Université X", result.getDirecteur().getEtablissement());
