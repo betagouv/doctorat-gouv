@@ -88,12 +88,7 @@ $color-orcid-text: #18753C;
 
 .offre-proposed__name {
   color: $color-blue-france;
-  text-decoration: underline;
   font-weight: 600;
-}
-
-a.offre-proposed__name:hover {
-  text-decoration-thickness: 2px;
 }
 
 .offre-orcid {
@@ -308,7 +303,6 @@ a.offre-proposed__name:hover {
     font-family: $font-family;
     font-size: 0.75rem;
     color: $color-blue-france;
-    text-decoration: underline;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -339,7 +333,6 @@ a.offre-proposed__name:hover {
     font-family: $font-family;
     font-size: 0.875rem;
     color: $color-blue-france;
-    text-decoration: underline;
   }
 }
 
