@@ -341,6 +341,20 @@ class AuthServiceTest {
     }
 
     @Test
+    void inscrire_rolesPrivilegies_lancentException() {
+        for (RoleUtilisateur role : List.of(
+                RoleUtilisateur.ADMIN,
+                RoleUtilisateur.ECOLE_DOCTORALE,
+                RoleUtilisateur.LABORATOIRE)) {
+            InscriptionRequest request = nouvelleInscriptionCandidat();
+            request.setRole(role);
+
+            assertThrows(IllegalArgumentException.class, () -> authService.inscrire(request));
+        }
+        verify(utilisateurRepository, never()).save(any(Utilisateur.class));
+    }
+
+    @Test
     void inscrire_echecMail_neBloquePasInscription() throws Exception {
         ReflectionTestUtils.setField(authService, "mailEnabled", true);
         stubInscriptionOk();
@@ -410,5 +424,20 @@ class AuthServiceTest {
 
         verify(profilCandidatRepository).save(profilCaptor.capture());
         assertEquals(false, profilCaptor.getValue().getMasterConfirme());
+    }
+
+    @Test
+    void inscrireComplet_rolesPrivilegies_lancentException() {
+        for (RoleUtilisateur role : List.of(
+                RoleUtilisateur.ADMIN,
+                RoleUtilisateur.ECOLE_DOCTORALE,
+                RoleUtilisateur.LABORATOIRE)) {
+            InscriptionCompletRequest request = nouvelleInscriptionComplexe("MASTER_FRANCE", true);
+            request.setRole(role);
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> authService.inscrireComplet(request, null, null));
+        }
+        verify(utilisateurRepository, never()).save(any(Utilisateur.class));
     }
 }

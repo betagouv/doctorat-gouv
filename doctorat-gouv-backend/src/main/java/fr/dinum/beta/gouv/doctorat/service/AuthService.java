@@ -47,6 +47,9 @@ public class AuthService {
         "ne sont ouvertes que sur invitation. Si votre adresse e-mail est connue d'ADUM ou d'Amethis, " +
         "vous avez reçu (ou recevrez) un e-mail d'invitation ; sinon, contactez la plateforme.";
 
+    private static final String MESSAGE_ROLE_INSCRIPTION_INTERDIT =
+        "Ce rôle ne peut pas être utilisé pour l'inscription";
+
     @Value("${app.mail.enabled:false}")
     private boolean mailEnabled;
 
@@ -85,9 +88,18 @@ public class AuthService {
 
     private static final int BREVO_TEMPLATE_ACTIVATION = 76;
 
+    /** Seuls les rôles candidat et directeur de thèse peuvent s'inscrire. */
+    private void verifierRoleInscription(RoleUtilisateur role) {
+        if (role != RoleUtilisateur.CANDIDAT && role != RoleUtilisateur.DIRECTEUR_THESE) {
+            throw new IllegalArgumentException(MESSAGE_ROLE_INSCRIPTION_INTERDIT);
+        }
+    }
+
     public ConnexionResponse inscrire(InscriptionRequest request) {
         String email = EmailUtils.normalize(request.getEmail());
         log.info("Inscription de {}", email);
+
+        verifierRoleInscription(request.getRole());
 
         if (request.getRole() == RoleUtilisateur.DIRECTEUR_THESE
                 && !invitationRepository.existsByEmail(email)) {
@@ -234,6 +246,8 @@ public class AuthService {
         base.setPrenom(request.getPrenom());
         base.setNom(request.getNom());
         base.setRole(request.getRole() != null ? request.getRole() : RoleUtilisateur.CANDIDAT);
+
+        verifierRoleInscription(base.getRole());
 
         if (base.getRole() == RoleUtilisateur.DIRECTEUR_THESE
                 && !invitationRepository.existsByEmail(EmailUtils.normalize(request.getEmail()))) {

@@ -1,6 +1,7 @@
 package fr.dinum.beta.gouv.doctorat;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,6 +30,10 @@ public class SecurityConfig {
 
     /** Filtre de rate limiting : absent de certains contexts de test → ObjectProvider. */
     private final ObjectProvider<RateLimitFilter> rateLimitFilter;
+
+    /** Ancien mode mot de passe : désactivé par défaut (PR Connect uniquement). */
+    @Value("${app.auth.mot-de-passe-active:false}")
+    private boolean motDePasseActif;
 
     public SecurityConfig(ApiKeyFilter apiKeyFilter, JwtAuthenticationFilter jwtFilter,
                           ObjectProvider<PrcProperties> prcProperties,
@@ -60,56 +65,71 @@ public class SecurityConfig {
         }
 
         http
-            .authorizeHttpRequests(auth -> auth
-                // API publiques
-                .requestMatchers("/api/propositions-these/**").permitAll()
-                .requestMatchers("/api/filters/**").permitAll()
-                .requestMatchers("/api/contact/**").permitAll()
-                .requestMatchers("/api/euraxess/**").permitAll()
-                .requestMatchers("/api/inscription").permitAll()
-                .requestMatchers("/api/inscription/complet").permitAll()
-                .requestMatchers("/api/connexion").permitAll()
-                .requestMatchers("/api/activation").permitAll()
-                .requestMatchers("/api/confirmation-email").permitAll()
-                // PRC : point d'entrée du parcours SSO et statut (pour masquer le bouton)
-                .requestMatchers("/api/prc/login").permitAll()
-                .requestMatchers("/api/prc/statut").permitAll()
-                .requestMatchers("/sitemap.xml").permitAll()
-                // Recherche vectorielle publique
-                .requestMatchers("/api/scaleway/propositions").permitAll()
-                // Export et EURAXESS protégés par ApiKeyFilter
-                .requestMatchers("/api/export/**").permitAll()
-                // Albert (désactivé, mais route publique si activé)
-                .requestMatchers("/api/albert/propositions").permitAll()
+            .authorizeHttpRequests(auth -> {
+                // Ancien mode mot de passe : fermé par défaut (PR Connect uniquement).
+                // Déclaré en premier pour être évalué avant les règles publiques
+                // et avant les règles /api/candidat/** et /api/directeur-these/**.
+                if (!motDePasseActif) {
+                    auth.requestMatchers(
+                            "/api/inscription",
+                            "/api/inscription/complet",
+                            "/api/connexion",
+                            "/api/activation",
+                            "/api/candidat/mot-de-passe",
+                            "/api/directeur-these/mot-de-passe"
+                        ).denyAll();
+                }
 
-                // API protégées (JWT requis + rôle)
-                .requestMatchers("/api/me").authenticated()
-                .requestMatchers("/api/candidat/**").hasRole("CANDIDAT")
-                .requestMatchers("/api/profil/completer").hasRole("CANDIDAT")
-                .requestMatchers("/api/directeur-these/**").hasRole("DIRECTEUR_THESE")
-                .requestMatchers("/api/deconnexion").authenticated()
-                .requestMatchers("/api/fichiers/**").authenticated()
+                auth
+                    // API publiques
+                    .requestMatchers("/api/propositions-these/**").permitAll()
+                    .requestMatchers("/api/filters/**").permitAll()
+                    .requestMatchers("/api/contact/**").permitAll()
+                    .requestMatchers("/api/euraxess/**").permitAll()
+                    .requestMatchers("/api/inscription").permitAll()
+                    .requestMatchers("/api/inscription/complet").permitAll()
+                    .requestMatchers("/api/connexion").permitAll()
+                    .requestMatchers("/api/activation").permitAll()
+                    .requestMatchers("/api/confirmation-email").permitAll()
+                    // PRC : point d'entrée du parcours SSO et statut (pour masquer le bouton)
+                    .requestMatchers("/api/prc/login").permitAll()
+                    .requestMatchers("/api/prc/statut").permitAll()
+                    .requestMatchers("/sitemap.xml").permitAll()
+                    // Recherche vectorielle publique
+                    .requestMatchers("/api/scaleway/propositions").permitAll()
+                    // Export et EURAXESS protégés par ApiKeyFilter
+                    .requestMatchers("/api/export/**").permitAll()
+                    // Albert (désactivé, mais route publique si activé)
+                    .requestMatchers("/api/albert/propositions").permitAll()
 
-                // Fichiers statiques Angular
-                .requestMatchers(
-                    "/", 
-                    "/index.html",
-                    "/favicon.ico",
-                    "/assets/**",
-                    "/**/*.js",
-                    "/**/*.css",
-                    "/**/*.png",
-                    "/**/*.jpg",
-                    "/**/*.woff2",
-                    "/**/*.woff",
-                    "/**/*.ttf",
-                    "/browser/**"
-                ).permitAll()
+                    // API protégées (JWT requis + rôle)
+                    .requestMatchers("/api/me").authenticated()
+                    .requestMatchers("/api/candidat/**").hasRole("CANDIDAT")
+                    .requestMatchers("/api/profil/completer").hasRole("CANDIDAT")
+                    .requestMatchers("/api/directeur-these/**").hasRole("DIRECTEUR_THESE")
+                    .requestMatchers("/api/deconnexion").authenticated()
+                    .requestMatchers("/api/fichiers/**").authenticated()
 
-                // Refus par défaut pour toute route API non déclarée ci-dessus
-                .requestMatchers("/api/**").denyAll()
-                .anyRequest().permitAll()
-            )
+                    // Fichiers statiques Angular
+                    .requestMatchers(
+                        "/", 
+                        "/index.html",
+                        "/favicon.ico",
+                        "/assets/**",
+                        "/**/*.js",
+                        "/**/*.css",
+                        "/**/*.png",
+                        "/**/*.jpg",
+                        "/**/*.woff2",
+                        "/**/*.woff",
+                        "/**/*.ttf",
+                        "/browser/**"
+                    ).permitAll()
+
+                    // Refus par défaut pour toute route API non déclarée ci-dessus
+                    .requestMatchers("/api/**").denyAll()
+                    .anyRequest().permitAll();
+            })
             .headers(headers -> headers
             	    .contentSecurityPolicy(csp -> csp
             	        .policyDirectives(
