@@ -107,6 +107,19 @@ public interface PropositionTheseRepository extends JpaRepository<PropositionThe
         """)
     List<PropositionThese> findByDirecteurEmail(@Param("email") String email);
 
+    /**
+     * Sujets où l'e-mail correspond au <strong>directeur principal</strong> uniquement.
+     *
+     * <p>Utilisé pour la complétion du profil : un e-mail de codirection ne doit jamais
+     * permettre de récupérer les métadonnées (établissement, école doctorale, laboratoire)
+     * du directeur principal — ce serait une fuite d'information.</p>
+     */
+    @Query("""
+            SELECT p FROM PropositionThese p
+            WHERE LOWER(TRIM(p.directionTheseEmail)) = LOWER(TRIM(:email))
+        """)
+    List<PropositionThese> findByDirectionTheseEmail(@Param("email") String email);
+
     /** Sujets où l'ORCID correspond à la direction ou à la codirection. */
     @Query("""
             SELECT p FROM PropositionThese p

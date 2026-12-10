@@ -973,27 +973,17 @@ public class DirecteurTheseService {
         response.setPendingEmail(u.getPendingEmail());
         response.setCompetences(u.getCompetences() != null ? new ArrayList<>(u.getCompetences()) : new ArrayList<>());
 
-        // Pré-remplissage depuis les métadonnées du sujet invitant (ADUM/Amethis) : uniquement si
-        // le profil n'existe pas encore. Les champs effectivement remplis sont verrouillés
-        // côté front (champsVerrouilles) tant que le profil n'a pas été sauvegardé.
-        boolean profilNouveau = (profil == null);
-        Map<Long, PropositionThese> sujets = profilNouveau ? directeurTheseAuthorizationService.findSujetsRattaches(u.getId()) : new LinkedHashMap<>();
-        List<String> champsVerrouilles = new ArrayList<>();
-
-        String etablissement = profil != null ? profil.getEtablissement() : firstNonBlank(sujets, PropositionThese::getEtablissementLibelle);
-        String ecoleDoctorale = profil != null ? profil.getEcoleDoctorale() : firstNonBlank(sujets, PropositionThese::getEcoleDoctoraleLibelle);
-        String laboratoire = profil != null ? profil.getLaboratoire() : firstNonBlank(sujets, PropositionThese::getUniteRechercheLibelle);
-        String domaineSujet = firstNonBlank(sujets, PropositionThese::getDomaineScientifique);
+        // Les informations sont complétées et persistées à la création du compte PRC
+        // (voir PrcAccountService + ProfilDtEnrichmentService). La lecture ne fait plus
+        // de pré-remplissage transitoire : les valeurs affichées sont celles du profil,
+        // et restent modifiables par le directeur de thèse.
         List<String> domainesScientifiques = profil != null && profil.getDomaineScientifique() != null
-                && !profil.getDomaineScientifique().isEmpty()
-                ? new ArrayList<>(profil.getDomaineScientifique())
-                : (domaineSujet != null && !domaineSujet.isBlank()
-                    ? new ArrayList<>(List.of(domaineSujet)) : new ArrayList<>());
+                ? new ArrayList<>(profil.getDomaineScientifique()) : new ArrayList<>();
 
         response.setOrcid(profil != null ? profil.getOrcid() : null);
-        response.setEtablissement(etablissement);
-        response.setLaboratoire(laboratoire);
-        response.setEcoleDoctorale(ecoleDoctorale);
+        response.setEtablissement(profil != null ? profil.getEtablissement() : null);
+        response.setLaboratoire(profil != null ? profil.getLaboratoire() : null);
+        response.setEcoleDoctorale(profil != null ? profil.getEcoleDoctorale() : null);
         response.setEmployeur(profil != null ? profil.getEmployeur() : null);
         response.setTitre(profil != null ? profil.getTitre() : null);
         response.setPrecisionTitre(profil != null ? profil.getPrecisionTitre() : null);
@@ -1017,26 +1007,10 @@ public class DirecteurTheseService {
             response.setAxes(new ArrayList<>());
         }
 
-        // Verrouillage transitoire : uniquement les champs effectivement pré-remplis par ADUM,
-        // et uniquement tant que le profil n'a pas été sauvegardé (profil == null).
-        if (profilNouveau) {
-            if (etablissement != null && !etablissement.isBlank()) champsVerrouilles.add("etablissement");
-            if (ecoleDoctorale != null && !ecoleDoctorale.isBlank()) champsVerrouilles.add("ecoleDoctorale");
-            if (laboratoire != null && !laboratoire.isBlank()) champsVerrouilles.add("laboratoire");
-            // domaineScientifique est pré-rempli mais reste éditable (pas verrouillé)
-        }
-        response.setChampsVerrouilles(champsVerrouilles);
+        // Champ conservé pour compatibilité du contrat d'API : aucun champ n'est verrouillé,
+        // les valeurs sont enregistrées et le directeur peut les corriger.
+        response.setChampsVerrouilles(new ArrayList<>());
 
         return response;
-    }
-
-    private static String firstNonBlank(Map<Long, PropositionThese> sujets,
-                                       java.util.function.Function<PropositionThese, String> getter) {
-        if (sujets == null) return null;
-        for (PropositionThese p : sujets.values()) {
-            String v = getter.apply(p);
-            if (v != null && !v.isBlank()) return v.trim();
-        }
-        return null;
     }
 }

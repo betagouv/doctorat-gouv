@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.dinum.beta.gouv.doctorat.entity.ProfilDirecteurThese;
 import fr.dinum.beta.gouv.doctorat.entity.Utilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.RoleUtilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.SourceAuth;
@@ -22,6 +23,7 @@ import fr.dinum.beta.gouv.doctorat.exception.PrcAccountException;
 import fr.dinum.beta.gouv.doctorat.exception.PrcRoleMismatchException;
 import fr.dinum.beta.gouv.doctorat.exception.PrcNotInvitedException;
 import fr.dinum.beta.gouv.doctorat.repository.InvitationDirecteurTheseRepository;
+import fr.dinum.beta.gouv.doctorat.repository.ProfilDirecteurTheseRepository;
 import fr.dinum.beta.gouv.doctorat.repository.UtilisateurRepository;
 import fr.dinum.beta.gouv.doctorat.util.EmailUtils;
 
@@ -92,15 +94,21 @@ public class PrcAccountService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final InvitationDirecteurTheseRepository invitationRepository;
+    private final ProfilDirecteurTheseRepository profilDtRepository;
+    private final ProfilDtEnrichmentService profilDtEnrichmentService;
     private final PasswordEncoder passwordEncoder;
     private final BrevoEmailService emailService;
 
     public PrcAccountService(UtilisateurRepository utilisateurRepository,
                              InvitationDirecteurTheseRepository invitationRepository,
+                             ProfilDirecteurTheseRepository profilDtRepository,
+                             ProfilDtEnrichmentService profilDtEnrichmentService,
                              PasswordEncoder passwordEncoder,
                              BrevoEmailService emailService) {
         this.utilisateurRepository = utilisateurRepository;
         this.invitationRepository = invitationRepository;
+        this.profilDtRepository = profilDtRepository;
+        this.profilDtEnrichmentService = profilDtEnrichmentService;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
     }
@@ -249,6 +257,24 @@ public class PrcAccountService {
         utilisateur = utilisateurRepository.save(utilisateur);
         log.info("Creation JIT d'un compte PRC : id={} email={} role={} personId={}",
                 utilisateur.getId(), email, role, personId);
+
+        // Directeur de thèse : on crée et complète immédiatement son profil avec les
+        // métadonnées des sujets ADUM/Amethis (sujet de l'invitation en priorité).
+        // Tout est persisté dans la même transaction que le compte : l'utilisateur
+        // arrive sur /espace-directeur-these avec des champs déjà renseignés et modifiables.
+        if (role == RoleUtilisateur.DIRECTEUR_THESE) {
+            ProfilDtEnrichmentService.DonneesProfilDt donnees =
+                    profilDtEnrichmentService.enrichirDepuisInvitation(email);
+            ProfilDirecteurThese profil = new ProfilDirecteurThese();
+            profil.setUtilisateur(utilisateur);
+            profil.setEtablissement(donnees.etablissement());
+            profil.setLaboratoire(donnees.laboratoire());
+            profil.setEcoleDoctorale(donnees.ecoleDoctorale());
+            profil.setDomaineScientifique(donnees.domainesScientifiques());
+            profilDtRepository.save(profil);
+            log.info("Profil directeur de thèse créé pour le compte PRC {} : établissement={}, école={}, laboratoire={}",
+                    utilisateur.getId(), donnees.etablissement(), donnees.ecoleDoctorale(), donnees.laboratoire());
+        }
 
         // Mail de bienvenue (confirmation) pour un nouveau compte candidat (template 61).
         // L'echec d'envoi ne bloque jamais la connexion.

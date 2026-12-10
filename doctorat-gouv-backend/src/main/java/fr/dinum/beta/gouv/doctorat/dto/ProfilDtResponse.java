@@ -29,6 +29,7 @@ public class ProfilDtResponse {
     private List<String> motsCles;
     private String descriptionAxes;
     private List<AxeDeRecherche> axes;
+    /** Conservé pour compatibilité du contrat d'API : toujours vide depuis la complétion persistée. */
     private List<String> champsVerrouilles;
 
     public ProfilDtResponse() {}

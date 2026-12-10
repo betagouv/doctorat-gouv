@@ -55,7 +55,8 @@ export interface ProfilDtResponse {
   motsCles: string[];
   descriptionAxes: string | null;
   axes: AxeDeRecherche[];
-  champsVerrouilles: string[];
+  /** Conservé pour compatibilité du contrat d'API ; non utilisé par l'écran de profil. */
+  champsVerrouilles?: string[];
 }
 
 /** Données envoyées au backend pour modifier le profil directeur de thèse. */

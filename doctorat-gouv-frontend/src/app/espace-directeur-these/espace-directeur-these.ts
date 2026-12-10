@@ -56,17 +56,12 @@ export class EspaceDirecteurThese implements OnInit {
     this.domainesOpen = false;
   }
 
-  /** Domaines d'accréditation proposés en multi-sélection (ticket 108). */
-  readonly DOMAINES_SCIENTIFIQUES = [
-    'Informatique',
-    'Mathématiques',
-    'Physique',
-    'Chimie',
-    'Biologie',
-    'Sciences de la Terre',
-    "Sciences de l'ingénieur",
-    "Sciences de l'homme et de la société",
-  ];
+  /**
+   * Domaines d'accréditation proposés en multi-sélection.
+   * Chargés depuis le référentiel du backend (GET /api/filters/all) pour rester
+   * alignés avec les libellés issus de la complétion ADUM/Amethis du profil.
+   */
+  domainesScientifiques: string[] = [];
 
   etablissements: string[] = [];
   filteredEtablissements: string[] = [];
@@ -85,8 +80,6 @@ export class EspaceDirecteurThese implements OnInit {
 
   descriptionAxes = '';
   axes: AxeDeRecherche[] = [];
-  /** Champs pré-remplis par ADUM et verrouillés tant que le profil n'est pas sauvegardé. */
-  champsVerrouilles: string[] = [];
   /** Mode « ajouter un axe » : seuls les axes marqués `nouveau` restent éditables. */
   modeAjoutAxe = false;
 
@@ -155,10 +148,6 @@ export class EspaceDirecteurThese implements OnInit {
     this.loadNotifications();
   }
 
-  isVerrouille(champ: string): boolean {
-    return this.champsVerrouilles.includes(champ);
-  }
-
   get prenom(): string {
     return this.profil?.prenom ?? '';
   }
@@ -203,8 +192,8 @@ export class EspaceDirecteurThese implements OnInit {
     this.directeurService.getProfil().subscribe({
       next: (data) => {
         this.profil = data;
-        this.champsVerrouilles = data.champsVerrouilles ?? [];
         this.populateForm(data);
+        this.ajouterDomainesEnregistres();
       },
       error: () => {
         this.errorMessage = 'Erreur lors du chargement du profil.';
@@ -313,7 +302,6 @@ export class EspaceDirecteurThese implements OnInit {
     this.directeurService.updateProfil(request).subscribe({
       next: (data) => {
         this.profil = data;
-        this.champsVerrouilles = data.champsVerrouilles ?? [];
         this.isEditing = false;
         this.isSaving = false;
         if (emailDemande && data.email && emailDemande.trim().toLowerCase() !== data.email.trim().toLowerCase()) {
@@ -576,8 +564,19 @@ export class EspaceDirecteurThese implements OnInit {
         this.etablissements = (options.ecole ?? []).filter(e => !!e && e.trim().length > 0);
         this.laboratoires = (options.laboratoire ?? []).filter(l => !!l && l.trim().length > 0);
         this.ecolesDoctorales = (options.ecole ?? []).filter(e => !!e && e.trim().length > 0);
+        this.domainesScientifiques = (options.discipline ?? []).filter(e => !!e && e.trim().length > 0);
+        this.ajouterDomainesEnregistres();
       },
     });
+  }
+
+  /** Préserve les domaines déjà enregistrés pour qu'ils restent visibles/désélectionnables. */
+  private ajouterDomainesEnregistres(): void {
+    for (const domaine of this.profil?.domaineScientifique ?? []) {
+      if (domaine && !this.domainesScientifiques.includes(domaine)) {
+        this.domainesScientifiques.push(domaine);
+      }
+    }
   }
 
   filterEtablissements(): void {
@@ -661,13 +660,13 @@ export class EspaceDirecteurThese implements OnInit {
 
   tousDomainesSelectionnes(): boolean {
     const selection: string[] = this.profilForm.get('domaineScientifique')?.value ?? [];
-    return selection.length === this.DOMAINES_SCIENTIFIQUES.length;
+    return this.domainesScientifiques.length > 0 && selection.length === this.domainesScientifiques.length;
   }
 
   toggleTousDomaines(): void {
     const selection: string[] = this.tousDomainesSelectionnes()
       ? []
-      : [...this.DOMAINES_SCIENTIFIQUES];
+      : [...this.domainesScientifiques];
     this.profilForm.get('domaineScientifique')?.setValue(selection);
     this.profilForm.get('domaineScientifique')?.markAsTouched();
   }

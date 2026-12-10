@@ -3,6 +3,7 @@ package fr.dinum.beta.gouv.doctorat.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.env.Environment;
@@ -67,7 +67,6 @@ class DirecteurTheseServiceTest {
     @Mock
     private StoragePort storage;
 
-    @InjectMocks
     private DirecteurTheseService directeurTheseService;
 
     private Utilisateur utilisateur;
@@ -94,6 +93,13 @@ class DirecteurTheseServiceTest {
 
         when(utilisateurRepository.findById("dt-1")).thenReturn(Optional.of(utilisateur));
         when(profilDtRepository.findByUtilisateurId("dt-1")).thenReturn(Optional.of(profil));
+
+        DirecteurTheseAuthorizationService authorizationService = new DirecteurTheseAuthorizationService(
+                utilisateurRepository, profilDtRepository, propositionTheseRepository);
+        directeurTheseService = new DirecteurTheseService(
+                utilisateurRepository, profilDtRepository, profilCandidatRepository,
+                propositionTheseRepository, demandeMiseEnRelationRepository, messageRepository,
+                passwordEncoder, emailService, environment, storage, authorizationService);
     }
 
     private ProfilDtUpdateRequest baseRequest() {
@@ -235,25 +241,19 @@ class DirecteurTheseServiceTest {
     }
 
     @Test
-    void getProfil_sansProfil_preRemplitEtVerrouilleDepuisSujetInvitant() {
+    void getProfil_sansProfil_nePreRemplitPlusDepuisLesSujets() {
         when(profilDtRepository.findByUtilisateurId("dt-1")).thenReturn(Optional.empty());
-
-        PropositionThese sujet = new PropositionThese();
-        sujet.setId(1L);
-        sujet.setEtablissementLibelle("Univ. Invitante");
-        sujet.setEcoleDoctoraleLibelle("ED Invitante");
-        sujet.setUniteRechercheLibelle("Labo Invitant");
-        sujet.setDomaineScientifique("Informatique");
-        when(propositionTheseRepository.findByDirecteurEmail("marie.curie@exemple.fr"))
-                .thenReturn(List.of(sujet));
 
         ProfilDtResponse response = directeurTheseService.getProfil("dt-1").orElseThrow();
 
-        assertEquals("Univ. Invitante", response.getEtablissement());
-        assertEquals("ED Invitante", response.getEcoleDoctorale());
-        assertEquals("Labo Invitant", response.getLaboratoire());
-        assertEquals(List.of("Informatique"), response.getDomaineScientifique());
-        assertEquals(List.of("etablissement", "ecoleDoctorale", "laboratoire"), response.getChampsVerrouilles());
+        // La complétion est désormais persistée à la création du compte PRC :
+        // la lecture du profil ne doit plus aller chercher de métadonnées dans les sujets.
+        assertNull(response.getEtablissement());
+        assertNull(response.getEcoleDoctorale());
+        assertNull(response.getLaboratoire());
+        assertEquals(List.of(), response.getDomaineScientifique());
+        assertEquals(List.of(), response.getChampsVerrouilles());
+        verify(propositionTheseRepository, never()).findByDirectionTheseEmail(anyString());
     }
 
     @Test
