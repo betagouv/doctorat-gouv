@@ -34,6 +34,8 @@ export class OffreEncadrement implements OnInit {
   photoErreur = false;
   mapLat: number | null = null;
   mapLon: number | null = null;
+  /** True si le géocodage a échoué : on masque le panneau au lieu d'afficher "Chargement…". */
+  mapIndisponible = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -208,6 +210,16 @@ export class OffreEncadrement implements OnInit {
     return `${cp} ${ville}`.trim();
   }
 
+  /** Adresse brute affichée à la place de la carte quand la géolocalisation échoue. */
+  get adresseBrute(): string {
+    const cpUnite = (this.offre?.uniteRechercheCodePostal ?? '').trim();
+    const villeUnite = (this.offre?.uniteRechercheVille ?? '').trim();
+    const localite = this.villeEtablissement
+      || `${cpUnite} ${villeUnite}`.trim()
+      || this.laboratoire;
+    return [this.etablissement, localite].filter(v => !!v).join(', ');
+  }
+
   /** Requête de localisation : ville si dispo, sinon nom de l'établissement. */
   get mapQuery(): string | null {
     const ville = (this.offre?.etablissementVille ?? '').trim();
@@ -241,7 +253,9 @@ export class OffreEncadrement implements OnInit {
   private geocoderLieu(): void {
     this.mapLat = null;
     this.mapLon = null;
+    this.mapIndisponible = false;
     if (!this.mapQuery) {
+      this.mapIndisponible = true;
       return;
     }
     const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(this.mapQuery)}`;
@@ -250,11 +264,15 @@ export class OffreEncadrement implements OnInit {
         if (res && res.length > 0) {
           this.mapLat = parseFloat(res[0].lat);
           this.mapLon = parseFloat(res[0].lon);
+          this.mapIndisponible = !Number.isFinite(this.mapLat) || !Number.isFinite(this.mapLon);
+        } else {
+          this.mapIndisponible = true;
         }
       },
       error: () => {
         this.mapLat = null;
         this.mapLon = null;
+        this.mapIndisponible = true;
       }
     });
   }

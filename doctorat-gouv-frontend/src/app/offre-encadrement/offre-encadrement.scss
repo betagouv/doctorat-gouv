@@ -410,6 +410,11 @@ a.offre-proposed__name:hover {
   margin-bottom: 1.5rem;
 }
 
+/* Carte indisponible : une seule colonne, l'adresse brute remplace le panneau carte. */
+.offre-carte--sans-carte {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .offre-carte__adresse {
   padding: 2rem;
   display: flex;

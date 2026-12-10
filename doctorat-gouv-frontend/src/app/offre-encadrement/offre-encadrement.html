@@ -90,12 +90,18 @@
 
         <!-- ======== CARTE ======== -->
         <div class="offre-carte-bloc" *ngIf="mapQuery">
-          <div class="offre-card offre-carte">
-            <div class="offre-carte__adresse">
+          <div class="offre-card offre-carte" [class.offre-carte--sans-carte]="mapIndisponible">
+            <div class="offre-carte__adresse" *ngIf="!mapIndisponible; else adresseSeule">
               <p class="offre-carte__nom">{{ etablissement || 'Établissement non renseigné' }}</p>
               <p class="offre-carte__ville" *ngIf="villeEtablissement">{{ villeEtablissement }}</p>
+              <p class="offre-carte__ville" *ngIf="laboratoire">{{ laboratoire }}</p>
             </div>
-            <div class="offre-carte__map">
+            <ng-template #adresseSeule>
+              <div class="offre-carte__adresse">
+                <p class="offre-carte__nom">{{ adresseBrute || 'Adresse non renseignée' }}</p>
+              </div>
+            </ng-template>
+            <div class="offre-carte__map" *ngIf="!mapIndisponible">
               <iframe *ngIf="mapUrl; else chargementCarte" title="Carte du lieu de recherche" [src]="mapUrl" loading="lazy"></iframe>
               <ng-template #chargementCarte>
                 <p class="offre-carte__loading" role="status">Chargement de la carte...</p>

@@ -119,9 +119,11 @@ public class SecurityConfig {
             	            "script-src 'self' 'unsafe-inline' blob: https://stats.beta.gouv.fr; " +
             	            "font-src 'self' data:; " +
             	            "worker-src 'self' blob:; " +
+            	            "frame-src https://www.openstreetmap.org; " +
             	            "connect-src 'self' https://doctorat-gouv-dev.osc-secnum-fr1.scalingo.io"
             	            + " https://app.doctorat.gouv.fr/"
-            	            + " https://stats.beta.gouv.fr;"
+            	            + " https://stats.beta.gouv.fr"
+            	            + " https://nominatim.openstreetmap.org;"
             	        )
             	    )
             	);
