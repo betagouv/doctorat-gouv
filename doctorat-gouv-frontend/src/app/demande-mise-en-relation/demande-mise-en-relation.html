@@ -42,6 +42,9 @@
 				</div>
 			</div>
 
+			<!-- Erreur d'envoi (les échecs HTTP doivent être visibles, pas silencieux) -->
+			<p class="fr-error-text" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
 			<!-- Formulaire -->
 			<h3 class="form-section-title">Quelques mots sur vos motivations</h3>
 			<p class="form-description">Présentez votre intérêt et ce qui vous motive à rejoindre le projet.</p>
