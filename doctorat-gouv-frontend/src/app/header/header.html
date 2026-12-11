@@ -142,19 +142,43 @@
     <div class="fr-container">
       <nav class="fr-nav" role="navigation" aria-label="Menu principal">
         <ul class="fr-nav__list">
-    <li class="fr-nav__item" *ngIf="authService.isLoggedIn()">
-      <a class="fr-nav__link" [routerLink]="tableauLink">{{ 'HEADER.TABLEAU_DE_BORD' | translate }}</a>
-    </li>
-    <li class="fr-nav__item" *ngIf="authService.isLoggedIn() && authService.currentUser()?.role === 'DIRECTEUR_THESE'">
-      <a class="fr-nav__link" routerLink="/mes-offres-directeur-these">{{ 'HEADER.MES_OFFRES' | translate }}</a>
-    </li>
-    <li class="fr-nav__item" *ngIf="authService.isLoggedIn()">
-      <a class="fr-nav__link" [routerLink]="espaceLink">{{ 'HEADER.MON_PROFIL' | translate }}</a>
-    </li>
-    <li class="fr-nav__item">
-      <a class="fr-nav__link" href="/">{{ 'HEADER.EXPLORER_TOUTES_LES_OFFRES' | translate }}</a>
-    </li>
-  </ul>
+          <!-- "Mise en relation" : actif sur le tableau de bord et les demandes qui en sont issues -->
+          <li class="fr-nav__item" *ngIf="authService.isLoggedIn()"
+              routerLinkActive="header-nav-item--active"
+              #miseEnRelationActive="routerLinkActive">
+            <a class="fr-nav__link" [routerLink]="tableauLink"
+               [attr.aria-current]="miseEnRelationActive.isActive ? 'page' : null">{{ 'HEADER.TABLEAU_DE_BORD' | translate }}</a>
+            <a class="header-nav-extra-link" hidden routerLink="/demande-candidat"></a>
+            <a class="header-nav-extra-link" hidden routerLink="/demande-mise-en-relation"></a>
+            <a class="header-nav-extra-link" hidden routerLink="/demande-directeur-these"></a>
+          </li>
+
+          <li class="fr-nav__item" *ngIf="authService.isLoggedIn() && authService.currentUser()?.role === 'DIRECTEUR_THESE'"
+              routerLinkActive="header-nav-item--active"
+              #mesOffresActive="routerLinkActive">
+            <a class="fr-nav__link" routerLink="/mes-offres-directeur-these"
+               [attr.aria-current]="mesOffresActive.isActive ? 'page' : null">{{ 'HEADER.MES_OFFRES' | translate }}</a>
+          </li>
+
+          <li class="fr-nav__item" *ngIf="authService.isLoggedIn()"
+              routerLinkActive="header-nav-item--active"
+              #monProfilActive="routerLinkActive">
+            <a class="fr-nav__link" [routerLink]="espaceLink"
+               [attr.aria-current]="monProfilActive.isActive ? 'page' : null">{{ 'HEADER.MON_PROFIL' | translate }}</a>
+          </li>
+
+          <!-- Les liens cachés permettent à routerLinkActive de couvrir aussi la recherche et les fiches -->
+          <li class="fr-nav__item"
+              routerLinkActive="header-nav-item--active"
+              [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
+              #explorerActive="routerLinkActive">
+            <a class="fr-nav__link" routerLink="/"
+               [attr.aria-current]="explorerActive.isActive ? 'page' : null">{{ 'HEADER.EXPLORER_TOUTES_LES_OFFRES' | translate }}</a>
+            <a class="header-nav-extra-link" hidden routerLink="/search"></a>
+            <a class="header-nav-extra-link" hidden routerLink="/proposition"></a>
+            <a class="header-nav-extra-link" hidden routerLink="/offre-encadrement"></a>
+          </li>
+        </ul>
       </nav>
     </div>
   </div>

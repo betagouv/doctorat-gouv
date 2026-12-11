@@ -589,6 +589,27 @@
   font-size: 1.0rem;
 }
 
+/* Liens supplementaires utilises uniquement par routerLinkActive (pas de rendu) */
+.header-nav-extra-link {
+  display: none;
+}
+
+/* Etat actif du menu principal : onglet DSFR sobre, sans deplacement ni espacement */
+.header-nav-item--active > .fr-nav__link {
+  position: relative;
+  color: var(--text-default-blue, #000091);
+}
+
+.header-nav-item--active > .fr-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--background-action-high-blue-france, #000091);
+}
+
 .fr-header__service::before {
   display: none !important;
 }

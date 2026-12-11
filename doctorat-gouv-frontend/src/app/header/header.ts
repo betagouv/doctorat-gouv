@@ -1,7 +1,7 @@
 import { Component, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { I18nService } from '../services/i18n-service';
 import { AuthService } from '../services/auth.service';
@@ -13,6 +13,7 @@ import { AuthService } from '../services/auth.service';
     CommonModule,
     FormsModule,
     RouterLink,
+    RouterLinkActive,
 	TranslateModule
   ],
   templateUrl: './header.html',
