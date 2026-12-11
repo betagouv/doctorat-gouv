@@ -463,6 +463,42 @@ $font-family: 'Marianne', arial, sans-serif;
   }
 }
 
+/* ======== Infobulle du champ ORCID (non modifiable) ======== */
+.ed-orcid-tooltip {
+  position: relative;
+  display: block;
+
+  .fr-input {
+    pointer-events: none;
+  }
+
+  &__bubble {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    width: max-content;
+    max-width: 320px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: #1a2a6c;
+    color: #ffffff;
+    font-family: $font-family;
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+  }
+
+  &:hover &__bubble,
+  &:focus-within &__bubble {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 /* ======== Autocomplete (établissement / laboratoire) ======== */
 .ed-autocomplete {
   position: relative;

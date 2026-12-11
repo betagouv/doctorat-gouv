@@ -105,10 +105,15 @@
               <div class="ed-form-grid">
 
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide -->
-                <div class="fr-input-group"
-                     title="Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.">
+                <div class="fr-input-group">
                   <label class="fr-label" for="view-orcid">Identifiant ORCID</label>
-                  <input class="fr-input" id="view-orcid" type="text" [value]="profil.orcid ?? ''" disabled />
+                  <span class="ed-orcid-tooltip">
+                    <input class="fr-input" id="view-orcid" type="text" [value]="profil.orcid ?? ''"
+                           disabled aria-describedby="view-orcid-tooltip" />
+                    <span class="ed-orcid-tooltip__bubble" id="view-orcid-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.
+                    </span>
+                  </span>
                 </div>
                 <div class="ed-orcid-help">
                   <a href="https://orcid.org" target="_blank" rel="noopener">À propos de l'identifiant ORCID</a>
@@ -253,11 +258,15 @@
               <div class="ed-form-grid">
 
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide (non modifiable) -->
-                <div class="fr-input-group"
-                     title="Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.">
+                <div class="fr-input-group">
                   <label class="fr-label" for="edit-orcid">Identifiant ORCID</label>
-                  <input class="fr-input" id="edit-orcid" type="text" formControlName="orcid"
-                         placeholder="0000-0000-0000-0000" />
+                  <span class="ed-orcid-tooltip">
+                    <input class="fr-input" id="edit-orcid" type="text" formControlName="orcid"
+                           placeholder="0000-0000-0000-0000" aria-describedby="edit-orcid-tooltip" />
+                    <span class="ed-orcid-tooltip__bubble" id="edit-orcid-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.
+                    </span>
+                  </span>
                 </div>
                 <div class="ed-orcid-help">
                   <a href="https://orcid.org" target="_blank" rel="noopener">À propos de l'identifiant ORCID</a>
