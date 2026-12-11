@@ -312,4 +312,21 @@ class DirecteurTheseServiceTest {
 
         assertEquals("0000-0002-1825-0097", profil.getOrcid());
     }
+
+    @Test
+    void updateProfil_identiteEnvoyeeParLeClient_estIgnoree() {
+        ProfilDtUpdateRequest request = baseRequest();
+        request.setNom("Autre Nom");
+        request.setPrenom("Autre Prenom");
+        request.setEmail("autre@exemple.fr");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of());
+
+        directeurTheseService.updateProfil("dt-1", request);
+
+        assertEquals("Curie", utilisateur.getNom());
+        assertEquals("Marie", utilisateur.getPrenom());
+        assertEquals("marie.curie@exemple.fr", utilisateur.getEmail());
+        assertNull(utilisateur.getPendingEmail());
+    }
 }

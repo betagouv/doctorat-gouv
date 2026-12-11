@@ -115,9 +115,9 @@ export class EspaceDirecteurThese implements OnInit {
   ) {
     this.profilForm = this.fb.group({
       civilite: [''],
-      nom: ['', [Validators.required, Validators.maxLength(100)]],
-      prenom: ['', [Validators.required, Validators.maxLength(100)]],
-      email: ['', [Validators.required, Validators.email]],
+      nom: [{ value: '', disabled: true }, [Validators.required, Validators.maxLength(100)]],
+      prenom: [{ value: '', disabled: true }, [Validators.required, Validators.maxLength(100)]],
+      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
       orcid: [{ value: '', disabled: true }, [Validators.maxLength(30)]],
       etablissement: ['', [Validators.required, Validators.maxLength(255)]],
       laboratoire: ['', [Validators.required, Validators.maxLength(255)]],
@@ -279,11 +279,11 @@ export class EspaceDirecteurThese implements OnInit {
 
     const request: ProfilDtUpdateRequest = {
       civilite: this.profilForm.value.civilite,
-      nom: this.profilForm.value.nom,
-      prenom: this.profilForm.value.prenom,
-      email: this.profilForm.value.email,
+      nom: this.profilForm.getRawValue().nom,
+      prenom: this.profilForm.getRawValue().prenom,
+      email: this.profilForm.getRawValue().email,
       competences: this.profil?.competences ?? [],
-      orcid: this.profilForm.value.orcid || null,
+      orcid: this.profilForm.getRawValue().orcid || null,
       etablissement: this.profilForm.getRawValue().etablissement,
       laboratoire: this.profilForm.getRawValue().laboratoire,
       ecoleDoctorale: this.profilForm.getRawValue().ecoleDoctorale || null,
