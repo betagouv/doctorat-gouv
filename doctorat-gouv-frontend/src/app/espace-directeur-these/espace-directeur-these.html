@@ -107,10 +107,10 @@
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide -->
                 <div class="fr-input-group">
                   <label class="fr-label" for="view-orcid">Identifiant ORCID</label>
-                  <span class="ed-orcid-tooltip">
+                  <span class="ed-locked-tooltip">
                     <input class="fr-input" id="view-orcid" type="text" [value]="profil.orcid ?? ''"
                            disabled aria-describedby="view-orcid-tooltip" />
-                    <span class="ed-orcid-tooltip__bubble" id="view-orcid-tooltip" role="tooltip">
+                    <span class="ed-locked-tooltip__bubble" id="view-orcid-tooltip" role="tooltip">
                       Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.
                     </span>
                   </span>
@@ -122,12 +122,24 @@
                 <!-- Ligne 2 : Nom / Prénom -->
                 <div class="fr-input-group">
                   <label class="fr-label" for="view-nom">Nom <span class="required-star">*</span></label>
-                  <input class="fr-input" id="view-nom" type="text" [value]="profil.nom" disabled />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="view-nom" type="text" [value]="profil.nom"
+                           disabled aria-describedby="view-nom-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="view-nom-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PR Connect — non modifiable.
+                    </span>
+                  </span>
                 </div>
 
                 <div class="fr-input-group">
                   <label class="fr-label" for="view-prenom">Prénom <span class="required-star">*</span></label>
-                  <input class="fr-input" id="view-prenom" type="text" [value]="profil.prenom" disabled />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="view-prenom" type="text" [value]="profil.prenom"
+                           disabled aria-describedby="view-prenom-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="view-prenom-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PR Connect — non modifiable.
+                    </span>
+                  </span>
                 </div>
 
                 <!-- Ligne 3 : Civilité / E-mail -->
@@ -140,7 +152,13 @@
 
                 <div class="fr-input-group">
                   <label class="fr-label" for="view-email">E-mail <span class="required-star">*</span></label>
-                  <input class="fr-input" id="view-email" type="email" [value]="profil.email" disabled />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="view-email" type="email" [value]="profil.email"
+                           disabled aria-describedby="view-email-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="view-email-tooltip" role="tooltip">
+                      Renseigné à la création du compte via PR Connect — non modifiable.
+                    </span>
+                  </span>
                 </div>
                 <p class="fr-error-text fr-mb-2w" *ngIf="profil.pendingEmail">
                   Nouvelle adresse e-mail en attente de validation : {{ profil.pendingEmail }}
@@ -260,10 +278,10 @@
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide (non modifiable) -->
                 <div class="fr-input-group">
                   <label class="fr-label" for="edit-orcid">Identifiant ORCID</label>
-                  <span class="ed-orcid-tooltip">
+                  <span class="ed-locked-tooltip">
                     <input class="fr-input" id="edit-orcid" type="text" formControlName="orcid"
                            placeholder="0000-0000-0000-0000" aria-describedby="edit-orcid-tooltip" />
-                    <span class="ed-orcid-tooltip__bubble" id="edit-orcid-tooltip" role="tooltip">
+                    <span class="ed-locked-tooltip__bubble" id="edit-orcid-tooltip" role="tooltip">
                       Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.
                     </span>
                   </span>
@@ -275,13 +293,25 @@
                 <!-- Ligne 2 : Nom / Prénom -->
                 <div class="fr-input-group" [class.fr-input-group--error]="profilForm.get('nom')?.invalid && profilForm.get('nom')?.touched">
                   <label class="fr-label" for="edit-nom">Nom <span class="required-star">*</span></label>
-                  <input class="fr-input" id="edit-nom" type="text" formControlName="nom" />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="edit-nom" type="text" formControlName="nom"
+                           aria-describedby="edit-nom-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="edit-nom-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PR Connect — non modifiable.
+                    </span>
+                  </span>
                   <p class="fr-error-text" *ngIf="profilForm.get('nom')?.invalid && profilForm.get('nom')?.touched">Le nom est obligatoire.</p>
                 </div>
 
                 <div class="fr-input-group" [class.fr-input-group--error]="profilForm.get('prenom')?.invalid && profilForm.get('prenom')?.touched">
                   <label class="fr-label" for="edit-prenom">Prénom <span class="required-star">*</span></label>
-                  <input class="fr-input" id="edit-prenom" type="text" formControlName="prenom" />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="edit-prenom" type="text" formControlName="prenom"
+                           aria-describedby="edit-prenom-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="edit-prenom-tooltip" role="tooltip">
+                      Renseigné automatiquement depuis PR Connect — non modifiable.
+                    </span>
+                  </span>
                   <p class="fr-error-text" *ngIf="profilForm.get('prenom')?.invalid && profilForm.get('prenom')?.touched">Le prénom est obligatoire.</p>
                 </div>
 
@@ -298,7 +328,13 @@
 
                 <div class="fr-input-group" [class.fr-input-group--error]="profilForm.get('email')?.invalid && profilForm.get('email')?.touched">
                   <label class="fr-label" for="edit-email">E-mail <span class="required-star">*</span></label>
-                  <input class="fr-input" id="edit-email" type="email" formControlName="email" />
+                  <span class="ed-locked-tooltip">
+                    <input class="fr-input" id="edit-email" type="email" formControlName="email"
+                           aria-describedby="edit-email-tooltip" />
+                    <span class="ed-locked-tooltip__bubble" id="edit-email-tooltip" role="tooltip">
+                      Renseigné à la création du compte via PR Connect — non modifiable.
+                    </span>
+                  </span>
                   <p class="fr-error-text" *ngIf="profil?.pendingEmail">
                     Nouvelle adresse e-mail en attente de validation : {{ profil?.pendingEmail }}
                   </p>
