@@ -105,7 +105,8 @@
               <div class="ed-form-grid">
 
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide -->
-                <div class="fr-input-group">
+                <div class="fr-input-group"
+                     title="Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.">
                   <label class="fr-label" for="view-orcid">Identifiant ORCID</label>
                   <input class="fr-input" id="view-orcid" type="text" [value]="profil.orcid ?? ''" disabled />
                 </div>
@@ -252,11 +253,11 @@
               <div class="ed-form-grid">
 
                 <!-- Ligne 1 : Identifiant ORCID + lien d'aide (non modifiable) -->
-                <div class="fr-input-group">
+                <div class="fr-input-group"
+                     title="Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.">
                   <label class="fr-label" for="edit-orcid">Identifiant ORCID</label>
                   <input class="fr-input" id="edit-orcid" type="text" formControlName="orcid"
-                         placeholder="0000-0000-0000-0000" [disabled]="true" />
-                  <p class="fr-hint-text">Renseigné automatiquement depuis PRC ou ADUM/Amethis — non modifiable.</p>
+                         placeholder="0000-0000-0000-0000" />
                 </div>
                 <div class="ed-orcid-help">
                   <a href="https://orcid.org" target="_blank" rel="noopener">À propos de l'identifiant ORCID</a>

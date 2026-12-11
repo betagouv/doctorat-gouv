@@ -118,7 +118,7 @@ export class EspaceDirecteurThese implements OnInit {
       nom: ['', [Validators.required, Validators.maxLength(100)]],
       prenom: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email]],
-      orcid: ['', [Validators.maxLength(30)]],
+      orcid: [{ value: '', disabled: true }, [Validators.maxLength(30)]],
       etablissement: ['', [Validators.required, Validators.maxLength(255)]],
       laboratoire: ['', [Validators.required, Validators.maxLength(255)]],
       ecoleDoctorale: ['', [Validators.required, Validators.maxLength(255)]],
