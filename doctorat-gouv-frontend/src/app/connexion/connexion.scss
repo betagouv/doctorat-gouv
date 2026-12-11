@@ -11,11 +11,12 @@
   max-width: 90% !important;
   margin: 0 auto;
   padding: 2rem 0;
-  min-height: 100vh;
+  /* Hauteur déterminée par le contenu : évite le grand vide avant le panneau jaune. */
+  min-height: auto;
 }
 
 .connexion-layout {
-  min-height: 100vh;
+  min-height: auto;
 }
 
 /* --- Bloc gauche : présentation --- */
@@ -25,7 +26,7 @@
   align-items: flex-start;
   justify-content: flex-start;
   padding: 10rem 2rem 3rem 7rem;
-  min-height: 60vh;
+  min-height: auto;
 }
 
 .presentation-content {
@@ -224,7 +225,9 @@
 
   .presentation-column,
   .login-column {
-    min-height: 80vh;
+    /* Les deux colonnes s'étirent à la même hauteur (celle du contenu),
+       ce qui conserve l'alignement bas du panneau jaune et du panneau violet. */
+    min-height: auto;
   }
 
   .create-account-block {
