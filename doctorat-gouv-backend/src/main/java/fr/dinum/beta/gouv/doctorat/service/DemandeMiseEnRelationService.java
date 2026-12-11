@@ -533,6 +533,10 @@ public class DemandeMiseEnRelationService {
             if (demande.getStatut() == StatutDemandeMiseEnRelation.CREE) {
                 throw new IllegalArgumentException("Une demande a déjà été envoyée pour cette thèse.");
             }
+            if (demande.getStatut() != StatutDemandeMiseEnRelation.BROUILLON) {
+                throw new IllegalArgumentException(
+                        "Cette demande a déjà été traitée et ne peut pas être renvoyée.");
+            }
             demande.setMotivations(request.getMotivations());
             demande.setRgpdConsent(request.getRgpdConsent());
             demande.setStatut(StatutDemandeMiseEnRelation.CREE);

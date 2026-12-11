@@ -1,6 +1,7 @@
 package fr.dinum.beta.gouv.doctorat.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -22,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import fr.dinum.beta.gouv.doctorat.dto.DemandeMiseEnRelationRequest;
 import fr.dinum.beta.gouv.doctorat.dto.PropositionTheseDto;
 import fr.dinum.beta.gouv.doctorat.entity.DemandeMiseEnRelation;
 import fr.dinum.beta.gouv.doctorat.entity.ProfilDirecteurThese;
@@ -80,6 +83,40 @@ class DemandeMiseEnRelationServiceTest {
         candidat.setPrenom("Alice");
         candidat.setNom("Martin");
         candidat.setEmail("alice.martin@exemple.fr");
+    }
+
+    private DemandeMiseEnRelationRequest nouvelleDemande() {
+        DemandeMiseEnRelationRequest request = new DemandeMiseEnRelationRequest();
+        request.setIdPropositionThese(THESE_ID);
+        request.setMotivations("Motivations");
+        request.setRgpdConsent(Boolean.TRUE);
+        return request;
+    }
+
+    @Test
+    void envoyerDemande_acceptee_neRendPasLaDemandeEnAttente() throws Exception {
+        demande.setStatut(StatutDemandeMiseEnRelation.ACCEPTEE);
+        when(demandeRepository.findByCandidatIdAndPropositionTheseId(USER_ID, THESE_ID))
+            .thenReturn(Optional.of(demande));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.envoyerDemande(USER_ID, nouvelleDemande(), List.of()));
+
+        verify(demandeRepository, never()).save(any(DemandeMiseEnRelation.class));
+        verify(emailService, never()).sendTemplateEmail(anyString(), anyInt(), anyMap());
+    }
+
+    @Test
+    void envoyerDemande_refusee_neRendPasLaDemandeEnAttente() throws Exception {
+        demande.setStatut(StatutDemandeMiseEnRelation.REFUSEE);
+        when(demandeRepository.findByCandidatIdAndPropositionTheseId(USER_ID, THESE_ID))
+            .thenReturn(Optional.of(demande));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.envoyerDemande(USER_ID, nouvelleDemande(), List.of()));
+
+        verify(demandeRepository, never()).save(any(DemandeMiseEnRelation.class));
+        verify(emailService, never()).sendTemplateEmail(anyString(), anyInt(), anyMap());
     }
 
     private void stubDesistementOk() {
