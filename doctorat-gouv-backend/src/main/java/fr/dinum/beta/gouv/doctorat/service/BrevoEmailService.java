@@ -60,7 +60,6 @@ public class BrevoEmailService {
 	 
 	    ObjectMapper mapper = new ObjectMapper();
 	    String jsonBody = mapper.writeValueAsString(body);
-	    log.debug("JSON envoyé à Brevo : {}", jsonBody);
 	 
 	    HttpHeaders headers = new HttpHeaders();
 	    headers.setContentType(MediaType.APPLICATION_JSON);
@@ -69,7 +68,7 @@ public class BrevoEmailService {
 	    HttpEntity<String> request = new HttpEntity<>(jsonBody, headers);
 	 
 	    ResponseEntity<String> response = restTemplate.postForEntity(apiUrl, request, String.class);
-	    log.debug("Réponse Brevo : {}", response.getBody());
+	    log.debug("Réponse Brevo - status: {}", response.getStatusCode());
 	}
 	
 	

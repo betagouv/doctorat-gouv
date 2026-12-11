@@ -94,12 +94,10 @@ public class FresqApiService {
 				log.info("Token Fresq obtenu avec succès, expire dans {} secondes", tokenResponse.getExpiresIn());
 				return cachedToken;
 			} else {
-				log.error("Réponse token Fresq vide ou sans access_token. Status: {}, Body: {}", 
-						response.getStatusCode(), response.getBody());
+				log.error("Réponse token Fresq vide ou sans access_token. Status: {}", response.getStatusCode());
 			}
 		} catch (HttpStatusCodeException e) {
-			log.error("Erreur HTTP lors de l'obtention du token Fresq - Status: {}, Body: {}", 
-					e.getStatusCode(), e.getResponseBodyAsString());
+			log.error("Erreur HTTP lors de l'obtention du token Fresq - Status: {}", e.getStatusCode());
 			if (e.getStatusCode() == HttpStatus.FOUND) {
 				log.error("Redirection 302 reçue. Location: {}", 
 						e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst("Location") : "N/A");

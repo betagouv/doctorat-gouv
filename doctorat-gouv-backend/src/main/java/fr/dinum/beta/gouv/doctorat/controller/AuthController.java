@@ -47,7 +47,7 @@ public class AuthController {
 
     @GetMapping("/activation")
     public ResponseEntity<?> activerCompte(@RequestParam("token") String token) {
-        log.info("GET /api/activation - token: {}", token);
+        log.info("GET /api/activation");
         try {
             ConnexionResponse response = authService.activerCompte(token);
             return ResponseEntity.ok(response);
@@ -58,7 +58,7 @@ public class AuthController {
 
     @GetMapping("/confirmation-email")
     public ResponseEntity<?> confirmerChangementEmail(@RequestParam("token") String token) {
-        log.info("GET /api/confirmation-email - token: {}", token);
+        log.info("GET /api/confirmation-email");
         try {
             authService.confirmerChangementEmail(token);
             return ResponseEntity.ok(Map.of("message", "Email confirmé avec succès"));
