@@ -594,20 +594,10 @@
   display: none;
 }
 
-/* Etat actif du menu principal : onglet DSFR sobre, sans deplacement ni espacement */
-.header-nav-item--active > .fr-nav__link {
-  position: relative;
-  color: var(--text-default-blue, #000091);
-}
-
-.header-nav-item--active > .fr-nav__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background-color: var(--background-action-high-blue-france, #000091);
+/* Le DSFR dessine deja la barre active via ::before sur [aria-current].
+   On la remonte simplement pour la rapprocher du libelle (padding DSFR de 16 px). */
+.header-nav-item--active > .fr-nav__link[aria-current]:not([aria-current='false'])::before {
+  bottom: 0.5rem;
 }
 
 .fr-header__service::before {
