@@ -90,20 +90,41 @@ export class MesOffresDirecteurThese implements OnInit {
     return filtres;
   }
 
+  /** Applique le filtre de l'autre dimension : chaque groupe affiche des compteurs cohérents. */
+  get itemsSousStatut(): SujetDt[] {
+    if (this.filtreStatut === 'actifs') return this.items.filter(i => this.isActif(i));
+    if (this.filtreStatut === 'inactifs') return this.items.filter(i => !this.isActif(i));
+    return this.items;
+  }
+
+  get itemsSousType(): SujetDt[] {
+    if (this.filtreType === 'sujets') return this.items.filter(i => !this.estOffre(i));
+    if (this.filtreType === 'offres') return this.items.filter(i => this.estOffre(i));
+    return this.items;
+  }
+
+  get nbTousType(): number {
+    return this.itemsSousStatut.length;
+  }
+
+  get nbTousStatut(): number {
+    return this.itemsSousType.length;
+  }
+
   get nbSujets(): number {
-    return this.items.filter(i => !this.estOffre(i)).length;
+    return this.itemsSousStatut.filter(i => !this.estOffre(i)).length;
   }
 
   get nbOffres(): number {
-    return this.items.filter(i => this.estOffre(i)).length;
+    return this.itemsSousStatut.filter(i => this.estOffre(i)).length;
   }
 
   get nbActifs(): number {
-    return this.items.filter(i => this.isActif(i)).length;
+    return this.itemsSousType.filter(i => this.isActif(i)).length;
   }
 
   get nbInactifs(): number {
-    return this.items.filter(i => !this.isActif(i)).length;
+    return this.itemsSousType.filter(i => !this.isActif(i)).length;
   }
 
   /** Lien de détail : offre d'accompagnement ou sujet de thèse. */

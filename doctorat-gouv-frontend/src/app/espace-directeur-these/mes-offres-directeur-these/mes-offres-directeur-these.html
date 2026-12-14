@@ -63,7 +63,7 @@
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtreType === 'tous'"
                   (click)="setFiltreType('tous')">
-            Tous ({{ items.length }})
+            Tous ({{ nbTousType }})
           </button>
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtreType === 'sujets'"
@@ -80,7 +80,7 @@
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtreStatut === 'tous'"
                   (click)="setFiltreStatut('tous')">
-            Tous ({{ items.length }})
+            Tous ({{ nbTousStatut }})
           </button>
           <button type="button" class="tdb-sujets__filter"
                   [class.tdb-sujets__filter--active]="filtreStatut === 'actifs'"
