@@ -6,7 +6,8 @@ import { AuthService } from '../../services/auth.service';
 import { DirecteurTheseService } from '../../services/directeur-these.service';
 import { SujetDt } from '../../models/profil.model';
 
-type Filtre = 'tous' | 'sujets' | 'offres' | 'actifs' | 'inactifs';
+type FiltreType = 'tous' | 'sujets' | 'offres';
+type FiltreStatut = 'tous' | 'actifs' | 'inactifs';
 
 @Component({
   selector: 'app-mes-offres-directeur-these',
@@ -19,7 +20,8 @@ export class MesOffresDirecteurThese implements OnInit {
 
   prenom = '';
   items: SujetDt[] = [];
-  filtre: Filtre = 'tous';
+  filtreType: FiltreType = 'tous';
+  filtreStatut: FiltreStatut = 'tous';
   isLoading = true;
   errorMessage: string | null = null;
 
@@ -56,8 +58,12 @@ export class MesOffresDirecteurThese implements OnInit {
     });
   }
 
-  setFiltre(filtre: Filtre): void {
-    this.filtre = filtre;
+  setFiltreType(filtre: FiltreType): void {
+    this.filtreType = filtre;
+  }
+
+  setFiltreStatut(filtre: FiltreStatut): void {
+    this.filtreStatut = filtre;
   }
 
   /** Offre d'accompagnement créée sur la plateforme, versus sujet ADUM/Amethis. */
@@ -70,13 +76,18 @@ export class MesOffresDirecteurThese implements OnInit {
   }
 
   get itemsFiltres(): SujetDt[] {
-    switch (this.filtre) {
-      case 'sujets': return this.items.filter(i => !this.estOffre(i));
-      case 'offres': return this.items.filter(i => this.estOffre(i));
-      case 'actifs': return this.items.filter(i => this.isActif(i));
-      case 'inactifs': return this.items.filter(i => !this.isActif(i));
-      default: return this.items;
+    let filtres = this.items;
+    if (this.filtreType === 'sujets') {
+      filtres = filtres.filter(i => !this.estOffre(i));
+    } else if (this.filtreType === 'offres') {
+      filtres = filtres.filter(i => this.estOffre(i));
     }
+    if (this.filtreStatut === 'actifs') {
+      filtres = filtres.filter(i => this.isActif(i));
+    } else if (this.filtreStatut === 'inactifs') {
+      filtres = filtres.filter(i => !this.isActif(i));
+    }
+    return filtres;
   }
 
   get nbSujets(): number {

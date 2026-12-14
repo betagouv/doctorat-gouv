@@ -58,33 +58,43 @@
     <!-- ======== LISTE UNIFIEE ======== -->
     <section class="tdb-section tdb-sujets" *ngIf="!isLoading && !errorMessage && items.length > 0">
       <div class="tdb-sujets__toolbar">
-        <div class="tdb-sujets__filters" role="group" aria-label="Filtrer par type ou par statut">
+        <div class="tdb-sujets__filters">
+          <span class="tdb-sujets__filter-label">Type</span>
           <button type="button" class="tdb-sujets__filter"
-                  [class.tdb-sujets__filter--active]="filtre === 'tous'"
-                  (click)="setFiltre('tous')">
+                  [class.tdb-sujets__filter--active]="filtreType === 'tous'"
+                  (click)="setFiltreType('tous')">
             Tous ({{ items.length }})
           </button>
           <button type="button" class="tdb-sujets__filter"
-                  [class.tdb-sujets__filter--active]="filtre === 'sujets'"
-                  (click)="setFiltre('sujets')">
+                  [class.tdb-sujets__filter--active]="filtreType === 'sujets'"
+                  (click)="setFiltreType('sujets')">
             Sujets de thèse ({{ nbSujets }})
           </button>
           <button type="button" class="tdb-sujets__filter"
-                  [class.tdb-sujets__filter--active]="filtre === 'offres'"
-                  (click)="setFiltre('offres')">
+                  [class.tdb-sujets__filter--active]="filtreType === 'offres'"
+                  (click)="setFiltreType('offres')">
             Offres d'encadrement ({{ nbOffres }})
           </button>
+
+          <span class="tdb-sujets__filter-label tdb-sujets__filter-label--spaced">Statut</span>
           <button type="button" class="tdb-sujets__filter"
-                  [class.tdb-sujets__filter--active]="filtre === 'actifs'"
-                  (click)="setFiltre('actifs')">
+                  [class.tdb-sujets__filter--active]="filtreStatut === 'tous'"
+                  (click)="setFiltreStatut('tous')">
+            Tous ({{ items.length }})
+          </button>
+          <button type="button" class="tdb-sujets__filter"
+                  [class.tdb-sujets__filter--active]="filtreStatut === 'actifs'"
+                  (click)="setFiltreStatut('actifs')">
             Actifs ({{ nbActifs }})
           </button>
           <button type="button" class="tdb-sujets__filter"
-                  [class.tdb-sujets__filter--active]="filtre === 'inactifs'"
-                  (click)="setFiltre('inactifs')">
+                  [class.tdb-sujets__filter--active]="filtreStatut === 'inactifs'"
+                  (click)="setFiltreStatut('inactifs')">
             Inactifs ({{ nbInactifs }})
           </button>
         </div>
+
+        <p class="tdb-sujets__resultats">{{ itemsFiltres.length }} résultat{{ itemsFiltres.length > 1 ? 's' : '' }}</p>
       </div>
 
       <div class="tdb-sujets__empty" *ngIf="itemsFiltres.length === 0">

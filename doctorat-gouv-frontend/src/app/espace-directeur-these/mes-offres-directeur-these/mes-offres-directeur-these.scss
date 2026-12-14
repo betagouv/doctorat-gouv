@@ -161,8 +161,25 @@ $font-family: 'Marianne', arial, sans-serif;
 .tdb-sujets__filters {
   display: flex;
   flex-wrap: wrap;
-  margin-left: auto;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.tdb-sujets__filter-label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: #161616;
+}
+
+.tdb-sujets__filter-label--spaced {
+  margin-left: 1rem;
+}
+
+.tdb-sujets__resultats {
+  margin: 0 0 0 auto;
+  font-size: 0.9375rem;
+  color: #666666;
+  white-space: nowrap;
 }
 
 .tdb-sujets__filter {
