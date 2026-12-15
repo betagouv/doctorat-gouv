@@ -290,11 +290,13 @@ $font-family: 'Marianne', arial, sans-serif;
   border-top: 1px solid $color-border-light;
 }
 
+/* Indicateur métier du footer : mis en valeur comme le lien d'action (ticket 244) */
 .tdb-sujet-card__count {
   font-family: $font-family;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: $color-text-secondary;
+  color: var(--blue-france-sun-113-625, $color-blue-france);
+  opacity: 1;
   margin: 0;
 }
 
