@@ -75,6 +75,20 @@ export class MesOffresDirecteurThese implements OnInit {
     return item.active === true;
   }
 
+  /** Métadonnées secondaires condensées sur une seule ligne (ticket 244). */
+  resumeMeta(item: SujetDt): string {
+    return [item.etablissement, item.ecoleDoctorale, item.laboratoire, item.matricule]
+      .filter((v): v is string => !!v && v.trim().length > 0)
+      .join(' · ');
+  }
+
+  /** Date principale affichée : limite de candidature, sinon mise en ligne. */
+  datePrincipale(item: SujetDt): string {
+    if (item.dateLimiteCandidature) return `Candidatures jusqu'au ${item.dateLimiteCandidature}`;
+    if (item.dateMiseEnLigne) return `Mis en ligne le ${item.dateMiseEnLigne}`;
+    return '';
+  }
+
   get itemsFiltres(): SujetDt[] {
     let filtres = this.items;
     if (this.filtreType === 'sujets') {

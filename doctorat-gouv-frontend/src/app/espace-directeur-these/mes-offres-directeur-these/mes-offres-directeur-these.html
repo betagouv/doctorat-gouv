@@ -103,51 +103,36 @@
 
       <div class="tdb-sujets__grid" *ngIf="itemsFiltres.length > 0">
         <article class="tdb-sujet-card" *ngFor="let item of itemsFiltres" [class.tdb-sujet-card--inactif]="!isActif(item)">
-          <div class="tdb-sujet-card__header">
-            <div class="tdb-sujet-card__badges">
-              <span class="fr-badge fr-badge--sm"
-                    [class.fr-badge--success]="isActif(item)"
-                    [class.fr-badge--error]="!isActif(item)">
-                {{ isActif(item) ? 'Actif' : 'Inactif' }}
-              </span>
-              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="estOffre(item)">
-                Offre d'accompagnement
-              </span>
-              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item)">
-                Sujet de thèse
-              </span>
-              <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item) && item.role === 'CODIRECTION'">
-                Codirection
-              </span>
-              <span class="fr-badge fr-badge--sm fr-badge--new" *ngIf="!estOffre(item) && item.role === 'DIRECTION'">
-                Direction
-              </span>
-            </div>
+          <!-- 1 ligne : badges -->
+          <div class="tdb-sujet-card__badges">
+            <span class="fr-badge fr-badge--sm"
+                  [class.fr-badge--success]="isActif(item)"
+                  [class.fr-badge--error]="!isActif(item)">
+              {{ isActif(item) ? 'Actif' : 'Inactif' }}
+            </span>
+            <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="estOffre(item)">
+              Offre d'accompagnement
+            </span>
+            <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item)">
+              Sujet de thèse
+            </span>
+            <span class="fr-badge fr-badge--sm fr-badge--info" *ngIf="!estOffre(item) && item.role === 'CODIRECTION'">
+              Codirection
+            </span>
+            <span class="fr-badge fr-badge--sm fr-badge--new" *ngIf="!estOffre(item) && item.role === 'DIRECTION'">
+              Direction
+            </span>
           </div>
+
+          <!-- Titre : élément principal, 2 lignes max -->
           <h3 class="tdb-sujet-card__title">{{ item.titre || 'Titre non renseigné' }}</h3>
-          <dl class="tdb-sujet-card__meta">
-            <div *ngIf="item.etablissement">
-              <dt>Etablissement</dt>
-              <dd>{{ item.etablissement }}</dd>
-            </div>
-            <div *ngIf="item.ecoleDoctorale">
-              <dt>Ecole doctorale</dt>
-              <dd>{{ item.ecoleDoctorale }}</dd>
-            </div>
-            <div *ngIf="item.laboratoire">
-              <dt>Laboratoire</dt>
-              <dd>{{ item.laboratoire }}</dd>
-            </div>
-            <div *ngIf="item.matricule">
-              <dt>Matricule</dt>
-              <dd>{{ item.matricule }}</dd>
-            </div>
-          </dl>
+
+          <!-- Métadonnées secondaires condensées sur une seule ligne -->
+          <p class="tdb-sujet-card__meta" *ngIf="resumeMeta(item)">{{ resumeMeta(item) }}</p>
+
+          <!-- Footer : date principale + lien d'action -->
           <div class="tdb-sujet-card__footer">
-            <div class="tdb-sujet-card__dates">
-              <p class="tdb-sujet-card__date" *ngIf="item.dateMiseEnLigne">Mis en ligne le {{ item.dateMiseEnLigne }}</p>
-              <p class="tdb-sujet-card__date" *ngIf="item.dateLimiteCandidature">Candidatures jusqu'au {{ item.dateLimiteCandidature }}</p>
-            </div>
+            <span class="tdb-sujet-card__date">{{ datePrincipale(item) }}</span>
             <a class="fr-link tdb-sujet-card__link" [routerLink]="lienItem(item)" [queryParams]="{id: item.id}">
               {{ estOffre(item) ? 'Voir l’offre' : 'Voir le sujet' }}
               <span class="fr-icon-arrow-right-line" aria-hidden="true"></span>
