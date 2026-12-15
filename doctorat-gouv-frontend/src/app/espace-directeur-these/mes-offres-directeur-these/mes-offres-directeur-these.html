@@ -130,12 +130,16 @@
           <!-- Métadonnées secondaires condensées sur une seule ligne -->
           <p class="tdb-sujet-card__meta" *ngIf="resumeMeta(item)">{{ resumeMeta(item) }}</p>
 
-          <!-- Footer : date principale + lien d'action -->
-          <div class="tdb-sujet-card__footer">
+          <!-- Zone 2 : date seule, sans séparateur -->
+          <div class="tdb-sujet-card__date-zone">
             <span class="tdb-sujet-card__date">{{ datePrincipale(item) }}</span>
+          </div>
+
+          <!-- Zone 3 : footer d'action, séparé par une ligne -->
+          <div class="tdb-sujet-card__footer">
+            <span class="fr-text--bold tdb-sujet-card__count">{{ libelleDemandes(item.nbDemandes) }}</span>
             <a class="fr-link tdb-sujet-card__link" [routerLink]="lienItem(item)" [queryParams]="{id: item.id}">
               {{ estOffre(item) ? 'Voir l’offre' : 'Voir le sujet' }}
-              <span class="fr-icon-arrow-right-line" aria-hidden="true"></span>
             </a>
           </div>
         </article>

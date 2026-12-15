@@ -86,7 +86,12 @@ export class MesOffresDirecteurThese implements OnInit {
   datePrincipale(item: SujetDt): string {
     if (item.dateLimiteCandidature) return `Candidatures jusqu'au ${item.dateLimiteCandidature}`;
     if (item.dateMiseEnLigne) return `Mis en ligne le ${item.dateMiseEnLigne}`;
-    return '';
+    return 'Sans date limite';
+  }
+
+  /** « 1 demande reçue », « 3 demandes reçues ». */
+  libelleDemandes(nb: number): string {
+    return `${nb} demande${nb > 1 ? 's' : ''} reçue${nb > 1 ? 's' : ''}`;
   }
 
   get itemsFiltres(): SujetDt[] {

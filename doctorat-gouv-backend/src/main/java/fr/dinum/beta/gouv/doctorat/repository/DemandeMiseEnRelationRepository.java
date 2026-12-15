@@ -19,6 +19,9 @@ public interface DemandeMiseEnRelationRepository extends JpaRepository<DemandeMi
 
     boolean existsByCandidatIdAndPropositionTheseId(String candidatId, Long propositionTheseId);
 
+    /** Nombre de demandes de mise en relation reçues sur une proposition. */
+    long countByPropositionTheseId(Long propositionTheseId);
+
     /**
      * Vérifie si un candidat a une demande non archivée (CREE ou ACCEPTEE)
      * sur l'un des sujets fournis.

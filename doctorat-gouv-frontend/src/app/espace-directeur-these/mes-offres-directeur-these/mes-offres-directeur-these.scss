@@ -274,16 +274,28 @@ $font-family: 'Marianne', arial, sans-serif;
   text-overflow: ellipsis;
 }
 
-/* Footer : date principale + lien d'action sur une même ligne */
+/* Zone date (sans séparateur au-dessus, pour rester compact) */
+.tdb-sujet-card__date-zone {
+  margin-top: auto;
+}
+
+/* Footer : nombre de demandes à gauche, action à droite (séparateur) */
 .tdb-sujet-card__footer {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: auto;
   padding-top: 0.5rem;
   border-top: 1px solid $color-border-light;
+}
+
+.tdb-sujet-card__count {
+  font-family: $font-family;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: $color-text-secondary;
+  margin: 0;
 }
 
 .tdb-sujet-card__date {

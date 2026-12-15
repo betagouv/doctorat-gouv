@@ -18,6 +18,9 @@ public class SujetDtResponse {
     /** Source de la proposition : ADUM, AMETHIS ou DOCTORAT_GOUV (offre créée sur la plateforme). */
     private String source;
 
+    /** Nombre de demandes de mise en relation reçues sur ce sujet. */
+    private int nbDemandes;
+
     public SujetDtResponse() {}
 
     public Long getId() { return id; }
@@ -52,4 +55,7 @@ public class SujetDtResponse {
 
     public String getSource() { return source; }
     public void setSource(String source) { this.source = source; }
+
+    public int getNbDemandes() { return nbDemandes; }
+    public void setNbDemandes(int nbDemandes) { this.nbDemandes = nbDemandes; }
 }

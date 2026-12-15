@@ -896,6 +896,7 @@ public class DirecteurTheseService {
         dto.setDateMiseEnLigne(p.getDateMiseEnLigne() != null ? p.getDateMiseEnLigne().format(dateTimeFormatter) : null);
         dto.setDateLimiteCandidature(p.getDateLimiteCandidature() != null ? p.getDateLimiteCandidature().format(dateTimeFormatter) : null);
         dto.setSource(p.getSource() != null ? p.getSource().name() : null);
+        dto.setNbDemandes((int) demandeMiseEnRelationRepository.countByPropositionTheseId(p.getId()));
         return dto;
     }
 

@@ -165,6 +165,7 @@ export interface SujetDt {
   source: string | null;
   dateMiseEnLigne: string | null;
   dateLimiteCandidature: string | null;
+  nbDemandes: number;
 }
 
 /** Un fichier complémentaire du candidat (nom affichable + taille en octets). */
