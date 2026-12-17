@@ -12,7 +12,7 @@
 
 			<div class="fr-alert fr-alert--warning fr-alert--sm fr-mt-2w bottom-space"
 				*ngIf="thesis?.sujetAttribue === 'oui'" role="alert">
-					{{ 'DETAIL.INFO_SUJET_ATTRIBUE' | translate }}
+					{{ 'DETAIL.INFO_SUJET_ATTRIBUE_AVANT' | translate }}<ng-container *ngIf="thesis?.directionTheseEmail; else directionSansLien"><a [href]="'mailto:' + thesis.directionTheseEmail">{{ 'DETAIL.INFO_SUJET_ATTRIBUE_LIEN' | translate }}</a></ng-container><ng-template #directionSansLien>{{ 'DETAIL.INFO_SUJET_ATTRIBUE_LIEN' | translate }}</ng-template>{{ 'DETAIL.INFO_SUJET_ATTRIBUE_APRES' | translate }}
 				</div>
 
 				<div class="fr-mb-4v badges-container">
