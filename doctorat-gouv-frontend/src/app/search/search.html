@@ -367,6 +367,14 @@
 
     </div>
 
+    <!-- Ticket 235 : masquer les sujets déjà mis en relation -->
+    <div class="fr-checkbox-group fr-mt-2w">
+      <input type="checkbox" id="masquerSujetsAttribues"
+             [(ngModel)]="masquerSujetsAttribues"
+             (ngModelChange)="onFilterChange()">
+      <label for="masquerSujetsAttribues">{{ 'SEARCH.MASQUER_SUJETS_ATTRIBUES' | translate }}</label>
+    </div>
+
     <!-- ===================== ACTIONS ===================== -->
 	<div class="fr-grid-row fr-mt-2w actions-row">
 

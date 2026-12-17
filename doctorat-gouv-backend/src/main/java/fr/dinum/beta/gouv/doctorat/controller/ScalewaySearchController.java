@@ -735,7 +735,7 @@ public class ScalewaySearchController {
 	/**
 	 * Filtre un DTO selon les paramètres de filtre passés dans la requête.
 	 * Seuls les paramètres de filtre reconnus sont appliqués (discipline, localisation,
-	 * defisSociete, laboratoire, ecole, annee, typeProposition).
+	 * defisSociete, laboratoire, ecole, annee, typeProposition, masquerSujetsAttribues).
 	 * Les paramètres inconnus (query, limit, sortField…) sont ignorés.
 	 */
 	private boolean matchesFilters(PropositionTheseDto dto, Map<String, String> params) {
@@ -836,6 +836,13 @@ public class ScalewaySearchController {
 		if (typeProposition != null && !typeProposition.isBlank()) {
 			String type = dto.getTypeProposition();
 			if (type == null || !type.equals(typeProposition.trim())) return false;
+		}
+
+		// 8. Masquer les sujets attribués (ticket 235)
+		String masquerSujetsAttribues = params.get("masquerSujetsAttribues");
+		if ("true".equalsIgnoreCase(masquerSujetsAttribues)) {
+			String sujetAttribue = dto.getSujetAttribue();
+			if (sujetAttribue != null && "oui".equalsIgnoreCase(sujetAttribue.trim())) return false;
 		}
 
 		return true;

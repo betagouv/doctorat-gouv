@@ -53,7 +53,8 @@
 	"SCALEWAY_FILTERING_LOCATION": "Localisation uniquement",
 	"SCALEWAY_FILTERING_FUNDING": "Financement uniquement",
 	"SCALEWAY_FILTERING_CLEAR": "Réinitialiser le filtre",
-	"SCALEWAY_INTENTS_FILTER_HINT": "Cliquez sur une intention pour filtrer les résultats"
+	"SCALEWAY_INTENTS_FILTER_HINT": "Cliquez sur une intention pour filtrer les résultats",
+	"MASQUER_SUJETS_ATTRIBUES": "Masquer les sujets pour lesquels la direction de thèse a indiqué qu'une ou plusieurs personnes ont déjà été mises en relation"
   },
 
   "FILTERS": {

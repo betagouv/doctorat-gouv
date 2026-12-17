@@ -53,7 +53,8 @@
 	"SCALEWAY_FILTERING_LOCATION": "Location only",
 	"SCALEWAY_FILTERING_FUNDING": "Funding only",
 	"SCALEWAY_FILTERING_CLEAR": "Reset filter",
-	"SCALEWAY_INTENTS_FILTER_HINT": "Click an intention to filter results"
+	"SCALEWAY_INTENTS_FILTER_HINT": "Click an intention to filter results",
+	"MASQUER_SUJETS_ATTRIBUES": "Hide topics for which the PhD supervisor indicated that one or more people have already been put in touch"
   },
 
   "FILTERS": {

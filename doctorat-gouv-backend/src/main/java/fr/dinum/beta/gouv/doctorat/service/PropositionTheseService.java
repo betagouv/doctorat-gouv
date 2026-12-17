@@ -219,6 +219,16 @@ public class PropositionTheseService {
 			        case "typeProposition" ->
 			                andPredicates.add(root.get("typeProposition").in(values));
 
+			        /* ---------------------- MASQUER SUJETS ATTRIBUES (ticket 235) ---------------------- */
+			        case "masquerSujetsAttribues" -> {
+			            if ("true".equalsIgnoreCase(value)) {
+			                andPredicates.add(cb.or(
+			                        cb.isNull(root.get("sujetAttribue")),
+			                        cb.notEqual(cb.lower(root.get("sujetAttribue")), "oui")
+			                ));
+			            }
+			        }
+
 			        /* ---------------------- ANNEE (multi) ---------------------- */
 			        case "annee" -> {
 			            List<Integer> years = values.stream()

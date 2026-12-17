@@ -74,6 +74,10 @@ export class Search implements OnInit, OnDestroy {
   // --- Filtres actifs pour typeOffer ---
   activeFilter: 'all' | 'thesis' | 'supervision' = 'all';
 
+  // Ticket 235 : masquer les sujets pour lesquels la direction de thèse a
+  // signalé au dépôt qu'une ou plusieurs personnes ont déjà été mises en relation.
+  masquerSujetsAttribues = false;
+
   /* ------------------- Pagination ------------------- */
   pageSize = 27;
   currentPage = 0;
@@ -340,6 +344,7 @@ export class Search implements OnInit, OnDestroy {
 	    this.defisSociete = Array.isArray(savedFilters.defisSociete) ? savedFilters.defisSociete : [];
 		this.annee = Array.isArray(savedFilters.annee) ? savedFilters.annee : [];
 		this.showMoreFilters = savedFilters.showMoreFilters ?? false;
+		this.masquerSujetsAttribues = savedFilters.masquerSujetsAttribues ?? false;
 		
 		if (!urlHasEtablissementRor) {
 		    this.etablissementRor = savedFilters.etablissementRor || '';
@@ -554,6 +559,7 @@ resetFilter(filterName: MultiFilterKey) {
 		  sortDirection: this.sortDirection,
 		  annee: this.annee,
 		  showMoreFilters: this.showMoreFilters,
+		  masquerSujetsAttribues: this.masquerSujetsAttribues,
 		  albertSearchQuery: this.albertSearchQuery,
 		  useAlbert: this.useAlbert,
 		  isAlbertSearchActive: this.isAlbertSearchActive,
@@ -601,6 +607,7 @@ resetFilter(filterName: MultiFilterKey) {
     if (this.ecole.length > 0) active['ecole'] = this.ecole.join(';');
     if (this.defisSociete.length > 0) active['defisSociete'] = this.defisSociete.join(';');
 	if (this.annee.length > 0) active['annee'] = this.annee.join(';');
+	if (this.masquerSujetsAttribues) active['masquerSujetsAttribues'] = 'true';
 	if (this.ecoleDoctoraleNumero) {
 	  active['ecoleDoctoraleNumero'] = this.ecoleDoctoraleNumero;
 	}
@@ -652,6 +659,7 @@ resetFilter(filterName: MultiFilterKey) {
 		  sortField: this.sortField,
 		  sortDirection: this.sortDirection,
 		  annee: this.annee,
+		  masquerSujetsAttribues: this.masquerSujetsAttribues,
 		  page: this.currentPage
 		});
       },
@@ -757,6 +765,7 @@ resetFilter(filterName: MultiFilterKey) {
           sortField: this.sortField,
           sortDirection: this.sortDirection,
           showMoreFilters: this.showMoreFilters,
+          masquerSujetsAttribues: this.masquerSujetsAttribues,
           albertSearchQuery: this.albertSearchQuery,
           useAlbert: this.useAlbert,
           isAlbertSearchActive: this.isAlbertSearchActive,
@@ -1241,6 +1250,7 @@ resetFilter(filterName: MultiFilterKey) {
     this.sortDirection = 'DESC';
 
     this.showMoreFilters = false;
+    this.masquerSujetsAttribues = false;
 
     this.currentPage = 0;
 
@@ -1285,6 +1295,7 @@ resetFilter(filterName: MultiFilterKey) {
       sortField: 'dateMiseEnLigne',
       sortDirection: 'DESC',
       showMoreFilters: false,
+      masquerSujetsAttribues: false,
       albertSearchQuery: '',
       useAlbert: false,
       isAlbertSearchActive: false,
@@ -1326,6 +1337,7 @@ resetFilter(filterName: MultiFilterKey) {
       sortDirection: this.sortDirection,
       annee: this.annee,
       showMoreFilters: this.showMoreFilters,
+      masquerSujetsAttribues: this.masquerSujetsAttribues,
       albertSearchQuery: this.albertSearchQuery,
       useAlbert: this.useAlbert,
       isAlbertSearchActive: this.isAlbertSearchActive,
@@ -1477,6 +1489,7 @@ resetFilter(filterName: MultiFilterKey) {
     this.sortField = filters.sortField || this.sortField;
     this.sortDirection = filters.sortDirection || this.sortDirection;
     this.showMoreFilters = filters.showMoreFilters ?? this.showMoreFilters;
+    this.masquerSujetsAttribues = filters.masquerSujetsAttribues ?? false;
     this.albertSearchQuery = filters.albertSearchQuery || '';
     this.useAlbert = filters.useAlbert || false;
     this.isAlbertSearchActive = filters.isAlbertSearchActive || false;
@@ -1628,7 +1641,7 @@ resetFilter(filterName: MultiFilterKey) {
     if (!a || !b) return false;
     const keys = ['query', 'discipline', 'localisation', 'laboratoire', 'ecole', 'defisSociete',
       'ecoleDoctoraleNumero', 'etablissementRor', 'typeProposition', 'sortField', 'sortDirection',
-      'annee', 'showMoreFilters', 'albertSearchQuery', 'useAlbert', 'scalewayQuery', 'useScaleway'];
+      'annee', 'showMoreFilters', 'masquerSujetsAttribues', 'albertSearchQuery', 'useAlbert', 'scalewayQuery', 'useScaleway'];
     return keys.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
   }
 
@@ -1645,6 +1658,7 @@ resetFilter(filterName: MultiFilterKey) {
     if (this.query.trim()) count++;
     if (this.albertSearchQuery.trim()) count++;
     if (this.scalewayQuery.trim()) count++;
+    if (this.masquerSujetsAttribues) count++;
     return count;
   }
   
@@ -1864,7 +1878,7 @@ resetFilter(filterName: MultiFilterKey) {
     params.set('query', q);
     params.set('limit', '100');
     const filters = this.buildActiveFilters();
-    const scalewayFilterKeys = ['localisation', 'discipline', 'defisSociete', 'laboratoire', 'ecole', 'annee', 'typeProposition'];
+    const scalewayFilterKeys = ['localisation', 'discipline', 'defisSociete', 'laboratoire', 'ecole', 'annee', 'typeProposition', 'masquerSujetsAttribues'];
     for (const key of scalewayFilterKeys) {
       if (filters[key]) params.set(key, filters[key]);
     }
