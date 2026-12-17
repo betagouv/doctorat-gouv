@@ -487,8 +487,21 @@ public class DemandeMiseEnRelationService {
         return nom != null && nom.toLowerCase().endsWith(".pdf") ? "_" + nom : ".pdf";
     }
 
+    /**
+     * Bloque la création / l'envoi d'une demande quand la direction de thèse a
+     * fermé les demandes de mise en relation sur ce sujet (ticket 235).
+     * Les demandes existantes ne sont ni supprimées ni modifiées.
+     */
+    private void verifierDemandesOuvertes(Long propositionTheseId) {
+        PropositionTheseDto these = propositionTheseService.findById(propositionTheseId);
+        if (these != null && Boolean.FALSE.equals(these.getAccepteDemandesMiseEnRelation())) {
+            throw new IllegalArgumentException("Ce sujet n'accepte plus de demandes de mise en relation.");
+        }
+    }
+
     public DemandeMiseEnRelation sauvegarderBrouillon(String userId, DemandeMiseEnRelationRequest request,
                                                        List<MultipartFile> nouveauxDocuments) {
+        verifierDemandesOuvertes(request.getIdPropositionThese());
         Optional<DemandeMiseEnRelation> existing = demandeRepository
                 .findByCandidatIdAndPropositionTheseId(userId, request.getIdPropositionThese());
 
@@ -524,6 +537,7 @@ public class DemandeMiseEnRelationService {
      */
     public void envoyerDemande(String userId, DemandeMiseEnRelationRequest request,
                                List<MultipartFile> nouveauxDocuments) {
+        verifierDemandesOuvertes(request.getIdPropositionThese());
         Optional<DemandeMiseEnRelation> existing = demandeRepository
                 .findByCandidatIdAndPropositionTheseId(userId, request.getIdPropositionThese());
 

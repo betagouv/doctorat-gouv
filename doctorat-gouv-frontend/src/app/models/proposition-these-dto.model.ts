@@ -98,6 +98,9 @@ export interface PropositionTheseDto{
   urlCandidature: string | null;
   
   source: string | null;
+
+  /** null = jamais fermé par le DT (anciens sujets) → demandes autorisées. */
+  accepteDemandesMiseEnRelation: boolean | null;
   
 }
 

@@ -107,6 +107,8 @@ public class PropositionTheseMapper {
         
         dto.setSujetAttribue(entity.getSujetAttribue());
         
+        dto.setAccepteDemandesMiseEnRelation(entity.getAccepteDemandesMiseEnRelation());
+        
         dto.setSource(entity.getSource());
         
         return dto;

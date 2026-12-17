@@ -21,6 +21,12 @@ public class SujetDtResponse {
     /** Nombre de demandes de mise en relation reçues sur ce sujet. */
     private int nbDemandes;
 
+    /**
+     * Demandes de mise en relation acceptées (ticket 235).
+     * null = jamais fermé (anciens sujets) → autorisées ; seul FALSE ferme.
+     */
+    private Boolean accepteDemandesMiseEnRelation;
+
     public SujetDtResponse() {}
 
     public Long getId() { return id; }
@@ -58,4 +64,9 @@ public class SujetDtResponse {
 
     public int getNbDemandes() { return nbDemandes; }
     public void setNbDemandes(int nbDemandes) { this.nbDemandes = nbDemandes; }
+
+    public Boolean getAccepteDemandesMiseEnRelation() { return accepteDemandesMiseEnRelation; }
+    public void setAccepteDemandesMiseEnRelation(Boolean accepteDemandesMiseEnRelation) {
+        this.accepteDemandesMiseEnRelation = accepteDemandesMiseEnRelation;
+    }
 }

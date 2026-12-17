@@ -145,6 +145,14 @@
           <!-- Zone 2 : date seule, sans séparateur -->
           <div class="tdb-sujet-card__date-zone">
             <span class="tdb-sujet-card__date">{{ datePrincipale(item) }}</span>
+            <label class="tdb-sujet-card__demandes" *ngIf="peutGererDemandes(item)"
+                   title="Recevoir des demandes de mise en relation">
+              <input type="checkbox"
+                     [checked]="isDemandesOuvertes(item)"
+                     [disabled]="demandesEnCours.has(item.id)"
+                     (change)="basculerDemandes(item)">
+              <span>{{ isDemandesOuvertes(item) ? 'Recevoir des demandes' : 'Ne plus recevoir de demandes' }}</span>
+            </label>
           </div>
 
           <!-- Zone 3 : footer d'action, séparé par une ligne -->

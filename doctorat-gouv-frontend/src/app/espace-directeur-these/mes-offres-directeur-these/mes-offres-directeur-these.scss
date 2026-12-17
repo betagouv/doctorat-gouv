@@ -282,6 +282,36 @@ $font-family: 'Marianne', arial, sans-serif;
 /* Zone date (sans séparateur au-dessus, pour rester compact) */
 .tdb-sujet-card__date-zone {
   margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Bascule demandes de mise en relation (ticket 235), compacte sur la ligne de date */
+.tdb-sujet-card__demandes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: $font-family;
+  font-size: 0.8125rem;
+  color: $color-text-secondary;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    cursor: pointer;
+    accent-color: $color-blue-france;
+  }
+
+  input:disabled {
+    cursor: wait;
+  }
 }
 
 /* Footer : nombre de demandes à gauche, action à droite (séparateur) */

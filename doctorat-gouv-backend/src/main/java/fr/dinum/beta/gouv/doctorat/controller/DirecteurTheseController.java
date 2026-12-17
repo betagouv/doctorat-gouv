@@ -124,6 +124,24 @@ public class DirecteurTheseController {
         return ResponseEntity.ok(directeurTheseService.getOffres(userId));
     }
 
+    /**
+     * Ferme ou rouvre les demandes de mise en relation sur un sujet / une offre
+     * du directeur de thèse (ticket 235). Corps : { "accepteDemandes": true|false }.
+     */
+    @PutMapping("/sujets/{id}/demandes-mise-en-relation")
+    public ResponseEntity<SujetDtResponse> setAccepteDemandes(
+            @PathVariable("id") Long id,
+            @RequestBody Map<String, Boolean> body) {
+        String userId = getCurrentUserId();
+        Boolean accepte = body != null ? body.get("accepteDemandes") : null;
+        if (accepte == null) {
+            throw new IllegalArgumentException("Le champ accepteDemandes est requis");
+        }
+        log.info("{} des demandes de mise en relation pour le sujet {} (directeur {})",
+            accepte ? "Ouverture" : "Fermeture", id, userId);
+        return ResponseEntity.ok(directeurTheseService.setAccepteDemandes(userId, id, accepte));
+    }
+
     @GetMapping("/mises-en-relation")
     public ResponseEntity<List<DemandeDtResponse>> getDemandes() {
         String userId = getCurrentUserId();

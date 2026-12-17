@@ -403,6 +403,31 @@ public class DirecteurTheseService {
     }
 
     /**
+     * Ferme ou rouvre les demandes de mise en relation sur un sujet ou une offre
+     * du directeur de thèse connecté (ticket 235). Réservé au directeur
+     * principal : même périmètre d'autorisation que les demandes
+     * ({@link DirecteurTheseAuthorizationService#findSujetsRattaches(String)}),
+     * donc un sujet en codirection n'est pas modifiable. Le champ est
+     * indépendant de {@code active} et n'est jamais écrasé par les imports
+     * ADUM/Amethis.
+     */
+    public SujetDtResponse setAccepteDemandes(String userId, Long sujetId, boolean accepte) {
+        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
+        PropositionThese p = sujets.get(sujetId);
+        if (p == null) {
+            throw new IllegalArgumentException("Sujet introuvable");
+        }
+        p.setAccepteDemandesMiseEnRelation(accepte);
+        p.setDateMaj(LocalDateTime.now());
+        propositionTheseRepository.save(p);
+        log.info("Demandes de mise en relation {} pour le sujet {} (directeur {})",
+            accepte ? "ouvertes" : "fermées", sujetId, userId);
+        Utilisateur utilisateur = utilisateurRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouvé"));
+        return toSujetDtResponse(p, normalizeEmail(utilisateur.getEmail()));
+    }
+
+    /**
      * Retourne les demandes de mise en relation envoyées ou acceptées
      * (statuts CREE et ACCEPTEE, non archivées) par des candidats
      * sur les sujets rattachés au directeur de thèse.
@@ -897,6 +922,7 @@ public class DirecteurTheseService {
         dto.setDateLimiteCandidature(p.getDateLimiteCandidature() != null ? p.getDateLimiteCandidature().format(dateTimeFormatter) : null);
         dto.setSource(p.getSource() != null ? p.getSource().name() : null);
         dto.setNbDemandes((int) demandeMiseEnRelationRepository.countByPropositionTheseId(p.getId()));
+        dto.setAccepteDemandesMiseEnRelation(p.getAccepteDemandesMiseEnRelation());
         return dto;
     }
 

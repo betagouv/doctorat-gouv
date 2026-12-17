@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
@@ -328,5 +329,30 @@ class DirecteurTheseServiceTest {
         assertEquals("Marie", utilisateur.getPrenom());
         assertEquals("marie.curie@exemple.fr", utilisateur.getEmail());
         assertNull(utilisateur.getPendingEmail());
+    }
+
+    @Test
+    void setAccepteDemandes_fermeLesDemandesDuSujetDuDirecteur() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(10L);
+        sujet.setMatricule("M-10");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        SujetDtResponse response = directeurTheseService.setAccepteDemandes("dt-1", 10L, false);
+
+        assertFalse(response.getAccepteDemandesMiseEnRelation());
+        assertFalse(sujet.getAccepteDemandesMiseEnRelation());
+        verify(propositionTheseRepository).save(sujet);
+    }
+
+    @Test
+    void setAccepteDemandes_refuseUnSujetNonRattache() {
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> directeurTheseService.setAccepteDemandes("dt-1", 99L, false));
+        verify(propositionTheseRepository, never()).save(org.mockito.ArgumentMatchers.any());
     }
 }

@@ -267,6 +267,15 @@ public class PropositionThese {
 	
 	@Column(name = "active", nullable = true)
 	private Boolean active = true;
+
+	/**
+	 * Fermeture manuelle des demandes de mise en relation par la direction de
+	 * thèse (ticket 235). Champ distinct de {@link #active}, piloté par
+	 * ADUM/Amethis : jamais écrasé par les imports. null (anciens sujets) =
+	 * demandes autorisées ; seul FALSE ferme les demandes.
+	 */
+	@Column(name = "accepte_demandes_mise_en_relation")
+	private Boolean accepteDemandesMiseEnRelation = true;
 	
 	@Enumerated(EnumType.STRING)
 	private SourceThese source;
@@ -888,6 +897,14 @@ public class PropositionThese {
 
 	public void setActive(Boolean active) {
 		this.active = active;
+	}
+
+	public Boolean getAccepteDemandesMiseEnRelation() {
+		return accepteDemandesMiseEnRelation;
+	}
+
+	public void setAccepteDemandesMiseEnRelation(Boolean accepteDemandesMiseEnRelation) {
+		this.accepteDemandesMiseEnRelation = accepteDemandesMiseEnRelation;
 	}
 
 	public String getUrlCandidature() {

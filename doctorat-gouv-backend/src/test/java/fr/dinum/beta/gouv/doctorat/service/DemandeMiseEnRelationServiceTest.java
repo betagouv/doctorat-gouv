@@ -211,4 +211,32 @@ class DemandeMiseEnRelationServiceTest {
         these.setDirectionTheseEmail(" ");
         return these;
     }
+
+    @Test
+    void sauvegarderBrouillon_refuseQuandLesDemandesSontFermees() {
+        PropositionTheseDto these = new PropositionTheseDto();
+        these.setAccepteDemandesMiseEnRelation(Boolean.FALSE);
+        when(propositionTheseService.findById(THESE_ID)).thenReturn(these);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.sauvegarderBrouillon(USER_ID, nouvelleDemande(), List.of()));
+
+        assertEquals("Ce sujet n'accepte plus de demandes de mise en relation.", ex.getMessage());
+        verify(demandeRepository, never()).save(any(DemandeMiseEnRelation.class));
+    }
+
+    @Test
+    void sauvegarderBrouillon_autoriseQuandLeChampEstNull_ancienSujet() {
+        PropositionTheseDto these = new PropositionTheseDto();
+        these.setAccepteDemandesMiseEnRelation(null);
+        when(propositionTheseService.findById(THESE_ID)).thenReturn(these);
+        when(demandeRepository.findByCandidatIdAndPropositionTheseId(USER_ID, THESE_ID))
+            .thenReturn(Optional.empty());
+        when(demandeRepository.save(any(DemandeMiseEnRelation.class)))
+            .thenAnswer(inv -> inv.getArgument(0));
+
+        DemandeMiseEnRelation saved = service.sauvegarderBrouillon(USER_ID, nouvelleDemande(), List.of());
+
+        assertEquals(StatutDemandeMiseEnRelation.BROUILLON, saved.getStatut());
+    }
 }

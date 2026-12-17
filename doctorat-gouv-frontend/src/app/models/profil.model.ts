@@ -166,6 +166,8 @@ export interface SujetDt {
   dateMiseEnLigne: string | null;
   dateLimiteCandidature: string | null;
   nbDemandes: number;
+  /** null = jamais fermé par le DT (anciens sujets) → demandes autorisées. */
+  accepteDemandesMiseEnRelation?: boolean | null;
 }
 
 /** Un fichier complémentaire du candidat (nom affichable + taille en octets). */

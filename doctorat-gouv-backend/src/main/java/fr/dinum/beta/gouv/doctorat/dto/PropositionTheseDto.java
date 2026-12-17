@@ -695,6 +695,12 @@ public class PropositionTheseDto {
 	private String urlCandidature;
 	private String sujetAttribue;
 	private SourceThese source;
+
+	/**
+	 * Demandes de mise en relation acceptées (ticket 235).
+	 * null = jamais fermé (anciens sujets) → autorisées ; seul FALSE ferme.
+	 */
+	private Boolean accepteDemandesMiseEnRelation;
 	
 	public String getEcoleDoctoraleLibelle() {
 		return ecoleDoctoraleLibelle;
@@ -722,6 +728,14 @@ public class PropositionTheseDto {
 
 	public void setSujetAttribue(String sujetAttribue) {
 		this.sujetAttribue = sujetAttribue;
+	}
+
+	public Boolean getAccepteDemandesMiseEnRelation() {
+		return accepteDemandesMiseEnRelation;
+	}
+
+	public void setAccepteDemandesMiseEnRelation(Boolean accepteDemandesMiseEnRelation) {
+		this.accepteDemandesMiseEnRelation = accepteDemandesMiseEnRelation;
 	}
 
 	public SourceThese getSource() {

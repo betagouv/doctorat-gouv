@@ -64,6 +64,11 @@ export class DirecteurTheseService {
     return this.http.get<SujetDt[]>(`${this.apiUrl}/offres`);
   }
 
+  /** Ferme/rouvre les demandes de mise en relation sur un sujet ou une offre (ticket 235). */
+  setAccepteDemandes(id: number, accepteDemandes: boolean): Observable<SujetDt> {
+    return this.http.put<SujetDt>(`${this.apiUrl}/sujets/${id}/demandes-mise-en-relation`, { accepteDemandes });
+  }
+
   getDemandes(): Observable<DemandeDt[]> {
     return this.http.get<DemandeDt[]>(`${this.apiUrl}/mises-en-relation`);
   }

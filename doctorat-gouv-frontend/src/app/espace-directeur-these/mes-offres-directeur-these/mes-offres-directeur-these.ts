@@ -24,6 +24,8 @@ export class MesOffresDirecteurThese implements OnInit {
   filtreStatut: FiltreStatut = 'tous';
   isLoading = true;
   errorMessage: string | null = null;
+  /** Identifiants des cartes dont la bascule demandes est en cours (ticket 235). */
+  demandesEnCours = new Set<number>();
 
   constructor(
     private titleService: Title,
@@ -73,6 +75,38 @@ export class MesOffresDirecteurThese implements OnInit {
 
   isActif(item: SujetDt): boolean {
     return item.active === true;
+  }
+
+  /**
+   * Demandes de mise en relation ouvertes (ticket 235).
+   * null = jamais fermé (anciens sujets/offres) → considéré comme ouvert.
+   */
+  isDemandesOuvertes(item: SujetDt): boolean {
+    return item.accepteDemandesMiseEnRelation !== false;
+  }
+
+  /** Seul le directeur principal peut fermer/rouvrir les demandes (pas la codirection). */
+  peutGererDemandes(item: SujetDt): boolean {
+    return item.role === 'DIRECTION';
+  }
+
+  /** Ferme ou rouvre les demandes de mise en relation sur la carte (ticket 235). */
+  basculerDemandes(item: SujetDt): void {
+    if (!this.peutGererDemandes(item) || this.demandesEnCours.has(item.id)) {
+      return;
+    }
+    const cible = !this.isDemandesOuvertes(item);
+    this.demandesEnCours.add(item.id);
+    this.directeurService.setAccepteDemandes(item.id, cible).subscribe({
+      next: (maj) => {
+        item.accepteDemandesMiseEnRelation = maj?.accepteDemandesMiseEnRelation ?? cible;
+        this.demandesEnCours.delete(item.id);
+      },
+      error: () => {
+        this.demandesEnCours.delete(item.id);
+        this.errorMessage = 'Impossible de modifier les demandes de mise en relation.';
+      }
+    });
   }
 
   /**
