@@ -134,6 +134,16 @@
             <span class="fr-badge fr-badge--sm fr-badge--new" *ngIf="!estOffre(item) && item.role === 'DIRECTION'">
               Direction
             </span>
+            <button type="button" class="tdb-sujet-card__demandes" *ngIf="peutGererDemandes(item)"
+                    [disabled]="demandesEnCours.has(item.id)"
+                    [attr.aria-pressed]="isDemandesOuvertes(item)"
+                    [title]="isDemandesOuvertes(item)
+                      ? 'Des demandes de mise en relation peuvent être envoyées. Cliquez pour les fermer.'
+                      : 'Les demandes de mise en relation sont fermées. Cliquez pour les rouvrir.'"
+                    (click)="basculerDemandes(item)">
+              <span aria-hidden="true"
+                    [ngClass]="isDemandesOuvertes(item) ? 'fr-icon-mail-open-line' : 'fr-icon-mail-close-line'"></span>
+            </button>
           </div>
 
           <!-- Titre : élément principal, 2 lignes max -->
@@ -145,14 +155,6 @@
           <!-- Zone 2 : date seule, sans séparateur -->
           <div class="tdb-sujet-card__date-zone">
             <span class="tdb-sujet-card__date">{{ datePrincipale(item) }}</span>
-            <label class="tdb-sujet-card__demandes" *ngIf="peutGererDemandes(item)"
-                   title="Recevoir des demandes de mise en relation">
-              <input type="checkbox"
-                     [checked]="isDemandesOuvertes(item)"
-                     [disabled]="demandesEnCours.has(item.id)"
-                     (change)="basculerDemandes(item)">
-              <span>{{ isDemandesOuvertes(item) ? 'Recevoir des demandes' : 'Ne plus recevoir de demandes' }}</span>
-            </label>
           </div>
 
           <!-- Zone 3 : footer d'action, séparé par une ligne -->
