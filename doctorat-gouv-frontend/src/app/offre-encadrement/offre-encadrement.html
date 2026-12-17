@@ -128,13 +128,17 @@
         <div class="offre-contact__tags" *ngIf="motsClesListe.length > 0">
           <span class="offre-tag" *ngFor="let mot of motsClesListe.slice(0, 2)">{{ mot }}</span>
         </div>
-        <label class="offre-contact__demandes" *ngIf="peutGererDemandes">
-          <input type="checkbox"
-                 [checked]="offre?.accepteDemandesMiseEnRelation !== false"
-                 [disabled]="demandesEnCours"
-                 (change)="basculerDemandes()">
-          {{ offre?.accepteDemandesMiseEnRelation !== false ? 'Recevoir des demandes de mise en relation' : 'Ne plus recevoir de demandes' }}
-        </label>
+        <button type="button" class="offre-contact__demandes" *ngIf="peutGererDemandes"
+                [disabled]="demandesEnCours"
+                [attr.aria-pressed]="offre?.accepteDemandesMiseEnRelation !== false"
+                [title]="offre?.accepteDemandesMiseEnRelation !== false
+                  ? 'Des demandes de mise en relation peuvent être envoyées sur cette offre. Cliquez pour les fermer.'
+                  : 'Les demandes de mise en relation sont fermées sur cette offre. Cliquez pour les rouvrir.'"
+                (click)="basculerDemandes()">
+          <span aria-hidden="true"
+                [ngClass]="offre?.accepteDemandesMiseEnRelation !== false ? 'fr-icon-mail-open-line' : 'fr-icon-mail-close-line'"></span>
+          <span>{{ offre?.accepteDemandesMiseEnRelation !== false ? 'Recevoir des demandes de mise en relation' : 'Ne plus recevoir de demandes' }}</span>
+        </button>
         <button type="button" class="offre-contact__cta" (click)="prendreContact()">
           Prendre contact
         </button>

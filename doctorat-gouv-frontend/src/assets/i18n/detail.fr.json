@@ -18,6 +18,8 @@
 	"DEMANDES_MISE_EN_RELATION_FERMEES": "Ce sujet n'accepte plus de demandes de mise en relation.",
 	"RECEVOIR_DEMANDES": "Recevoir des demandes de mise en relation",
 	"NE_PLUS_RECEVOIR_DEMANDES": "Ne plus recevoir de demandes",
+	"RECEVOIR_DEMANDES_TOOLTIP": "Des demandes de mise en relation peuvent être envoyées sur ce sujet. Cliquez pour les fermer.",
+	"NE_PLUS_RECEVOIR_DEMANDES_TOOLTIP": "Les demandes de mise en relation sont fermées sur ce sujet. Cliquez pour les rouvrir.",
 
     "RESUME": "Résumé",
     "EXPERTISE": "Expertise du chercheur",

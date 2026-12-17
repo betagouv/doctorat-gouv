@@ -18,6 +18,8 @@
 	"DEMANDES_MISE_EN_RELATION_FERMEES": "This topic no longer accepts requests for an introduction.",
 	"RECEVOIR_DEMANDES": "Receive requests for an introduction",
 	"NE_PLUS_RECEVOIR_DEMANDES": "No longer receive requests",
+	"RECEVOIR_DEMANDES_TOOLTIP": "Requests for an introduction can be sent for this topic. Click to close them.",
+	"NE_PLUS_RECEVOIR_DEMANDES_TOOLTIP": "Requests for an introduction are closed for this topic. Click to reopen them.",
 
     "RESUME": "Summary",
     "EXPERTISE": "Researcher expertise",

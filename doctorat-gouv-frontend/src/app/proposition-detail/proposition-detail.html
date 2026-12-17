@@ -22,15 +22,17 @@
 						</span>
 
 						<!-- Bascule demandes : DT connecté et propriétaire uniquement (ticket 235) -->
-						<div class="fr-checkbox-group badges-container__demandes" *ngIf="peutGererDemandes">
-							<input type="checkbox" id="accepteDemandesFiche"
-							       [checked]="thesis?.accepteDemandesMiseEnRelation !== false"
-							       [disabled]="demandesEnCours"
-							       (change)="basculerDemandes()">
-							<label for="accepteDemandesFiche">
+						<button type="button" class="badges-container__demandes" *ngIf="peutGererDemandes"
+						        [disabled]="demandesEnCours"
+						        [attr.aria-pressed]="thesis?.accepteDemandesMiseEnRelation !== false"
+						        [title]="(thesis?.accepteDemandesMiseEnRelation !== false ? 'DETAIL.RECEVOIR_DEMANDES_TOOLTIP' : 'DETAIL.NE_PLUS_RECEVOIR_DEMANDES_TOOLTIP') | translate"
+						        (click)="basculerDemandes()">
+							<span aria-hidden="true"
+							      [ngClass]="thesis?.accepteDemandesMiseEnRelation !== false ? 'fr-icon-mail-open-line' : 'fr-icon-mail-close-line'"></span>
+							<span class="badges-container__demandes-libelle">
 								{{ (thesis?.accepteDemandesMiseEnRelation !== false ? 'DETAIL.RECEVOIR_DEMANDES' : 'DETAIL.NE_PLUS_RECEVOIR_DEMANDES') | translate }}
-							</label>
-						</div>
+							</span>
+						</button>
 					</div>
 
 					<span class="badge-pink" *ngIf="thesis?.specialite">
