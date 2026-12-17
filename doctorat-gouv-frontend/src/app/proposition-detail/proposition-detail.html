@@ -16,9 +16,22 @@
 				</div>
 
 				<div class="fr-mb-4v badges-container">
-					<span class="badge-green" *ngIf="getFirstDomaine(thesis)">
-						{{ getFirstDomaineWithMaxLength(thesis, 60) }}
-					</span>
+					<div class="badges-container__ligne">
+						<span class="badge-green" *ngIf="getFirstDomaine(thesis)">
+							{{ getFirstDomaineWithMaxLength(thesis, 60) }}
+						</span>
+
+						<!-- Bascule demandes : DT connecté et propriétaire uniquement (ticket 235) -->
+						<div class="fr-checkbox-group badges-container__demandes" *ngIf="peutGererDemandes">
+							<input type="checkbox" id="accepteDemandesFiche"
+							       [checked]="thesis?.accepteDemandesMiseEnRelation !== false"
+							       [disabled]="demandesEnCours"
+							       (change)="basculerDemandes()">
+							<label for="accepteDemandesFiche">
+								{{ (thesis?.accepteDemandesMiseEnRelation !== false ? 'DETAIL.RECEVOIR_DEMANDES' : 'DETAIL.NE_PLUS_RECEVOIR_DEMANDES') | translate }}
+							</label>
+						</div>
+					</div>
 
 					<span class="badge-pink" *ngIf="thesis?.specialite">
 						{{ thesis.specialite }}
@@ -171,17 +184,6 @@
 				        [class.open]="openTooltip === 'amethis'">
 				    {{ 'DETAIL.TOOLTIP_AMETHIS' | translate }}
 				  </span>
-				</div>
-
-				<!-- Bascule demandes de mise en relation : DT connecté et propriétaire uniquement (ticket 235) -->
-				<div class="fr-checkbox-group fr-mt-2w" *ngIf="peutGererDemandes">
-					<input type="checkbox" id="accepteDemandesFiche"
-					       [checked]="thesis?.accepteDemandesMiseEnRelation !== false"
-					       [disabled]="demandesEnCours"
-					       (change)="basculerDemandes()">
-					<label for="accepteDemandesFiche">
-						{{ (thesis?.accepteDemandesMiseEnRelation !== false ? 'DETAIL.RECEVOIR_DEMANDES' : 'DETAIL.NE_PLUS_RECEVOIR_DEMANDES') | translate }}
-					</label>
 				</div>
 
 				<!-- ========================= -->

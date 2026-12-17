@@ -201,6 +201,29 @@
   gap: 0.3rem;             // espace vertical entre les badges
 }
 
+/* Ligne du premier badge : badge à gauche, bascule demandes à droite (ticket 235) */
+.badges-container__ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.badges-container__demandes {
+  margin-left: auto;
+  margin-bottom: 0;
+  font-size: 0.8125rem;
+
+  label {
+    margin-bottom: 0;
+    font-size: 0.8125rem;
+  }
+
+  input[type="checkbox"] {
+    margin-right: 0.375rem;
+  }
+}
+
 .badge-green,
 .badge-pink {
   display: inline-block;   // largeur = contenu
