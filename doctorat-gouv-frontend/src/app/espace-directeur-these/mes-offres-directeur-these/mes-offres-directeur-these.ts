@@ -48,7 +48,7 @@ export class MesOffresDirecteurThese implements OnInit {
     // sans doublon, que les filtres découpent par type et par statut.
     this.directeurService.getSujets().subscribe({
       next: (data) => {
-        this.items = data ?? [];
+        this.items = this.trierParDefaut(data ?? []);
         this.isLoading = false;
       },
       error: () => {
@@ -73,6 +73,49 @@ export class MesOffresDirecteurThese implements OnInit {
 
   isActif(item: SujetDt): boolean {
     return item.active === true;
+  }
+
+  /**
+   * Convertit une date backend "yyyy-MM-dd HH:mm:ss" en timestamp.
+   * Renvoie null si la valeur est absente ou invalide.
+   */
+  private timestamp(valeur: string | null | undefined): number | null {
+    if (!valeur || !valeur.trim()) {
+      return null;
+    }
+    const date = new Date(valeur.trim().replace(' ', 'T'));
+    const temps = date.getTime();
+    return isNaN(temps) ? null : temps;
+  }
+
+  /** Compare deux dates : null toujours en dernier, puis ordre croissant. */
+  private comparerDatesCroissantes(a: string | null, b: string | null): number {
+    const ta = this.timestamp(a);
+    const tb = this.timestamp(b);
+    if (ta === null && tb === null) return 0;
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return ta - tb;
+  }
+
+  /**
+   * Tri par défaut (ticket 244) : éléments actifs d'abord, puis par date limite
+   * de candidature croissante (la plus proche en premier, sans date en dernier).
+   * À égalité : la mise en ligne la plus récente d'abord.
+   */
+  private trierParDefaut(items: SujetDt[]): SujetDt[] {
+    return [...items].sort((a, b) => {
+      const actifA = this.isActif(a) ? 0 : 1;
+      const actifB = this.isActif(b) ? 0 : 1;
+      if (actifA !== actifB) {
+        return actifA - actifB;
+      }
+      const parLimite = this.comparerDatesCroissantes(a.dateLimiteCandidature, b.dateLimiteCandidature);
+      if (parLimite !== 0) {
+        return parLimite;
+      }
+      return this.comparerDatesCroissantes(b.dateMiseEnLigne, a.dateMiseEnLigne);
+    });
   }
 
   /** Métadonnées secondaires condensées sur une seule ligne (ticket 244). */
