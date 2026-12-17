@@ -69,6 +69,15 @@ export class DirecteurTheseService {
     return this.http.put<SujetDt>(`${this.apiUrl}/sujets/${id}/demandes-mise-en-relation`, { accepteDemandes });
   }
 
+  /**
+   * Droits du DT connecté sur un sujet/offre (ticket 235) : la bascule ne doit
+   * s'afficher que s'il en est propriétaire. 404 sinon → le composant masque la case.
+   */
+  getDroitsDemandes(id: number): Observable<{ peutGerer: boolean; accepteDemandes: boolean | null }> {
+    return this.http.get<{ peutGerer: boolean; accepteDemandes: boolean | null }>(
+      `${this.apiUrl}/sujets/${id}/demandes-mise-en-relation`);
+  }
+
   getDemandes(): Observable<DemandeDt[]> {
     return this.http.get<DemandeDt[]>(`${this.apiUrl}/mises-en-relation`);
   }

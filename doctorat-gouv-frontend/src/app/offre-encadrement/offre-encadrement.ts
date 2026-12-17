@@ -3,8 +3,12 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { Title, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { PropositionTheseService } from '../services/proposition-these-service';
 import { ContactContextService } from '../services/contact-context-service';
+import { AuthService } from '../services/auth.service';
+import { DirecteurTheseService } from '../services/directeur-these.service';
 import { PropositionTheseDto, OffreEncadrementDto, DirecteurOffreDto } from '../models/proposition-these-dto.model';
 import { Nl2brPipe } from '../pipes/nl2br-pipe';
 import { PhotoSrcDirective } from '../directives/photo-src.directive';
@@ -36,12 +40,17 @@ export class OffreEncadrement implements OnInit {
   mapLon: number | null = null;
   /** True si le géocodage a échoué : on masque le panneau au lieu d'afficher "Chargement…". */
   mapIndisponible = false;
+  /** Bascule « demandes de mise en relation » : visible seulement si le DT connecté est propriétaire (ticket 235). */
+  peutGererDemandes = false;
+  demandesEnCours = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private propositionTheseService: PropositionTheseService,
     private contactContextService: ContactContextService,
+    private directeurTheseService: DirecteurTheseService,
+    public authService: AuthService,
     private titleService: Title,
     private sanitizer: DomSanitizer,
     private http: HttpClient,
@@ -80,6 +89,7 @@ export class OffreEncadrement implements OnInit {
         this.titleService.setTitle(`${titre} — Offre d'encadrement — Doctorat.gouv.fr`);
         this.chargerAutresOffres();
         this.geocoderLieu();
+        this.chargerDroitsDemandes();
       },
       error: () => {
         this.isLoading = false;
@@ -98,6 +108,44 @@ export class OffreEncadrement implements OnInit {
       },
       error: () => {
         this.autresOffres = [];
+      }
+    });
+  }
+
+  /**
+   * Affiche la bascule demandes uniquement pour le DT connecté et propriétaire
+   * de l'offre (le backend répond 404 pour tout autre cas, y compris la codirection).
+   */
+  private chargerDroitsDemandes(): void {
+    const user = this.authService.currentUser();
+    if (user?.role !== 'DIRECTEUR_THESE' || !this.offreId || isNaN(this.offreId)) {
+      this.peutGererDemandes = false;
+      return;
+    }
+    this.directeurTheseService.getDroitsDemandes(this.offreId).pipe(
+      catchError(() => of(null))
+    ).subscribe(droits => {
+      this.peutGererDemandes = !!droits?.peutGerer;
+      if (droits && this.offre) {
+        this.offre.accepteDemandesMiseEnRelation = droits.accepteDemandes;
+      }
+    });
+  }
+
+  /** Ferme/rouvre les demandes de mise en relation sur cette offre (ticket 235). */
+  basculerDemandes(): void {
+    if (!this.offre || this.demandesEnCours) {
+      return;
+    }
+    const cible = this.offre.accepteDemandesMiseEnRelation === false;
+    this.demandesEnCours = true;
+    this.directeurTheseService.setAccepteDemandes(this.offreId, cible).subscribe({
+      next: (maj) => {
+        this.offre!.accepteDemandesMiseEnRelation = maj?.accepteDemandesMiseEnRelation ?? cible;
+        this.demandesEnCours = false;
+      },
+      error: () => {
+        this.demandesEnCours = false;
       }
     });
   }

@@ -2,10 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, ActivatedRoute} from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { PropositionTheseService } from '../services/proposition-these-service';
 import { ContactContextService } from '../services/contact-context-service';
 import { DemandeMiseEnRelationContextService } from '../services/demande-mise-en-relation-context.service';
 import { AuthService } from '../services/auth.service';
+import { DirecteurTheseService } from '../services/directeur-these.service';
 import { PropositionTheseDto } from '../models/proposition-these-dto.model';
 import { DynamicDatePipe } from '../pipes/dynamic-date-pipe';
 import { DefaultValuePipe } from '../pipes/default-value-pipe';
@@ -36,6 +39,10 @@ export class PropositionDetail {
 	openTooltip: string | null = null;
 	
 	errorMessage: string | null = null;
+
+	/** Bascule « demandes de mise en relation » : visible seulement si le DT connecté est propriétaire (ticket 235). */
+	peutGererDemandes = false;
+	demandesEnCours = false;
 	
 	defisSocieteTranslations: Record<string, string> = {
 	    // Défis de société
@@ -73,6 +80,7 @@ export class PropositionDetail {
 		private propositionTheseService: PropositionTheseService,
 		private contactContextService: ContactContextService,
 		private demandeContextService: DemandeMiseEnRelationContextService,
+		private directeurTheseService: DirecteurTheseService,
 		public authService: AuthService,
 		public translate: TranslateService,
 		private titleService: Title,
@@ -104,7 +112,46 @@ export class PropositionDetail {
 			       ? 'PhD thesis topic on ' + (this.thesis.theseTitreAnglais || this.thesis.theseTitre)
 			       : 'Sujet de thèse : ' + (this.thesis.theseTitre || this.thesis.theseTitreAnglais));
 			 this.metaService.updateTag({ name: 'description', content: shortDesc });
+			 this.chargerDroitsDemandes();
 		   });
+	}
+
+	/**
+	 * Affiche la bascule demandes uniquement pour le DT connecté et propriétaire
+	 * du sujet (le backend répond 404 pour tout autre cas, y compris la codirection).
+	 */
+	private chargerDroitsDemandes(): void {
+		const user = this.authService.currentUser();
+		if (user?.role !== 'DIRECTEUR_THESE' || !this.thesisId || isNaN(this.thesisId)) {
+			this.peutGererDemandes = false;
+			return;
+		}
+		this.directeurTheseService.getDroitsDemandes(this.thesisId).pipe(
+			catchError(() => of(null))
+		).subscribe(droits => {
+			this.peutGererDemandes = !!droits?.peutGerer;
+			if (droits && this.thesis) {
+				this.thesis.accepteDemandesMiseEnRelation = droits.accepteDemandes;
+			}
+		});
+	}
+
+	/** Ferme/rouvre les demandes de mise en relation sur ce sujet (ticket 235). */
+	basculerDemandes(): void {
+		if (!this.thesis || this.demandesEnCours) {
+			return;
+		}
+		const cible = this.thesis.accepteDemandesMiseEnRelation === false;
+		this.demandesEnCours = true;
+		this.directeurTheseService.setAccepteDemandes(this.thesisId, cible).subscribe({
+			next: (maj) => {
+				this.thesis!.accepteDemandesMiseEnRelation = maj?.accepteDemandesMiseEnRelation ?? cible;
+				this.demandesEnCours = false;
+			},
+			error: () => {
+				this.demandesEnCours = false;
+			}
+		});
 	}
 	
 	getFirstDomaine(thesis: { domainesImpactListe: string[] | null }): string | null {

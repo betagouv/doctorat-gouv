@@ -128,6 +128,13 @@
         <div class="offre-contact__tags" *ngIf="motsClesListe.length > 0">
           <span class="offre-tag" *ngFor="let mot of motsClesListe.slice(0, 2)">{{ mot }}</span>
         </div>
+        <label class="offre-contact__demandes" *ngIf="peutGererDemandes">
+          <input type="checkbox"
+                 [checked]="offre?.accepteDemandesMiseEnRelation !== false"
+                 [disabled]="demandesEnCours"
+                 (change)="basculerDemandes()">
+          {{ offre?.accepteDemandesMiseEnRelation !== false ? 'Recevoir des demandes de mise en relation' : 'Ne plus recevoir de demandes' }}
+        </label>
         <button type="button" class="offre-contact__cta" (click)="prendreContact()">
           Prendre contact
         </button>

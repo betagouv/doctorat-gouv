@@ -292,6 +292,31 @@ $color-orcid-text: #18753C;
   }
 }
 
+/* Bascule demandes de mise en relation (ticket 235), réservée au DT propriétaire */
+.offre-contact__demandes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-family: $font-family;
+  font-size: 0.8125rem;
+  color: $color-text-secondary;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    cursor: pointer;
+    accent-color: $color-blue-france;
+  }
+
+  input:disabled {
+    cursor: wait;
+  }
+}
+
 .offre-contact__links {
   display: flex;
   justify-content: center;

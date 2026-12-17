@@ -26,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 import fr.dinum.beta.gouv.doctorat.dto.ChangementMotDePasseRequest;
+import fr.dinum.beta.gouv.doctorat.dto.AccepteDemandesRequest;
+import fr.dinum.beta.gouv.doctorat.dto.AccepteDemandesResponse;
 import fr.dinum.beta.gouv.doctorat.dto.DemandeDetailRequest;
 import fr.dinum.beta.gouv.doctorat.dto.DemandeDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.DemandeFichierRequest;
@@ -127,19 +129,35 @@ public class DirecteurTheseController {
     /**
      * Ferme ou rouvre les demandes de mise en relation sur un sujet / une offre
      * du directeur de thèse (ticket 235). Corps : { "accepteDemandes": true|false }.
+     * 404 si le sujet n'appartient pas au directeur connecté (codirection incluse).
      */
     @PutMapping("/sujets/{id}/demandes-mise-en-relation")
     public ResponseEntity<SujetDtResponse> setAccepteDemandes(
             @PathVariable("id") Long id,
-            @RequestBody Map<String, Boolean> body) {
+            @Valid @RequestBody AccepteDemandesRequest request) {
         String userId = getCurrentUserId();
-        Boolean accepte = body != null ? body.get("accepteDemandes") : null;
-        if (accepte == null) {
-            throw new IllegalArgumentException("Le champ accepteDemandes est requis");
-        }
         log.info("{} des demandes de mise en relation pour le sujet {} (directeur {})",
-            accepte ? "Ouverture" : "Fermeture", id, userId);
-        return ResponseEntity.ok(directeurTheseService.setAccepteDemandes(userId, id, accepte));
+            request.getAccepteDemandes() ? "Ouverture" : "Fermeture", id, userId);
+        try {
+            return ResponseEntity.ok(
+                directeurTheseService.setAccepteDemandes(userId, id, request.getAccepteDemandes()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
+     * Droits du directeur connecté sur un sujet / une offre (ticket 235) :
+     * affiche-t-on la bascule sur la page détail publique ? 404 si non propriétaire.
+     */
+    @GetMapping("/sujets/{id}/demandes-mise-en-relation")
+    public ResponseEntity<AccepteDemandesResponse> getAccepteDemandes(@PathVariable("id") Long id) {
+        String userId = getCurrentUserId();
+        try {
+            return ResponseEntity.ok(directeurTheseService.getAccepteDemandes(userId, id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping("/mises-en-relation")

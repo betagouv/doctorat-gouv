@@ -173,6 +173,17 @@
 				  </span>
 				</div>
 
+				<!-- Bascule demandes de mise en relation : DT connecté et propriétaire uniquement (ticket 235) -->
+				<div class="fr-checkbox-group fr-mt-2w" *ngIf="peutGererDemandes">
+					<input type="checkbox" id="accepteDemandesFiche"
+					       [checked]="thesis?.accepteDemandesMiseEnRelation !== false"
+					       [disabled]="demandesEnCours"
+					       (change)="basculerDemandes()">
+					<label for="accepteDemandesFiche">
+						{{ (thesis?.accepteDemandesMiseEnRelation !== false ? 'DETAIL.RECEVOIR_DEMANDES' : 'DETAIL.NE_PLUS_RECEVOIR_DEMANDES') | translate }}
+					</label>
+				</div>
+
 				<!-- ========================= -->
 				<!-- BOUTON DEMANDE MISE EN RELATION -->
 				<!-- ========================= -->

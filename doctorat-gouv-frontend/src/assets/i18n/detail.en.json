@@ -16,6 +16,8 @@
 	"VOIR_OFFRE_ETABLISSEMENT": "View the offer in the institution's website",
 	"DEMANDER_MISE_EN_RELATION": "Request an introduction",
 	"DEMANDES_MISE_EN_RELATION_FERMEES": "This topic no longer accepts requests for an introduction.",
+	"RECEVOIR_DEMANDES": "Receive requests for an introduction",
+	"NE_PLUS_RECEVOIR_DEMANDES": "No longer receive requests",
 
     "RESUME": "Summary",
     "EXPERTISE": "Researcher expertise",

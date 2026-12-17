@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import fr.dinum.beta.gouv.doctorat.dto.ChangementMotDePasseRequest;
+import fr.dinum.beta.gouv.doctorat.dto.AccepteDemandesResponse;
 import fr.dinum.beta.gouv.doctorat.dto.DemandeDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtUpdateRequest;
@@ -425,6 +426,20 @@ public class DirecteurTheseService {
         Utilisateur utilisateur = utilisateurRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouvé"));
         return toSujetDtResponse(p, normalizeEmail(utilisateur.getEmail()));
+    }
+
+    /**
+     * Droits du directeur principal connecté sur un sujet / une offre (ticket 235) :
+     * permet d'afficher la bascule sur les pages détails publiques. Un sujet en
+     * codirection ou appartenant à un autre DT n'est pas modifiable.
+     */
+    public AccepteDemandesResponse getAccepteDemandes(String userId, Long sujetId) {
+        Map<Long, PropositionThese> sujets = directeurTheseAuthorizationService.findSujetsRattaches(userId);
+        PropositionThese p = sujets.get(sujetId);
+        if (p == null) {
+            throw new IllegalArgumentException("Sujet introuvable");
+        }
+        return new AccepteDemandesResponse(true, p.getAccepteDemandesMiseEnRelation());
     }
 
     /**

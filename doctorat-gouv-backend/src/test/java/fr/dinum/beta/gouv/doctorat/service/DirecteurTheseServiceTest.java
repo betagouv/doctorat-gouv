@@ -28,6 +28,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtUpdateRequest;
+import fr.dinum.beta.gouv.doctorat.dto.AccepteDemandesResponse;
 import fr.dinum.beta.gouv.doctorat.dto.SujetDtResponse;
 import fr.dinum.beta.gouv.doctorat.entity.AxeDeRecherche;
 import fr.dinum.beta.gouv.doctorat.entity.ProfilDirecteurThese;
@@ -354,5 +355,28 @@ class DirecteurTheseServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> directeurTheseService.setAccepteDemandes("dt-1", 99L, false));
         verify(propositionTheseRepository, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void getAccepteDemandes_renvoieLEtatPourLeDirecteurProprietaire() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(10L);
+        sujet.setAccepteDemandesMiseEnRelation(Boolean.FALSE);
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        AccepteDemandesResponse response = directeurTheseService.getAccepteDemandes("dt-1", 10L);
+
+        assertTrue(response.isPeutGerer());
+        assertFalse(response.getAccepteDemandes());
+    }
+
+    @Test
+    void getAccepteDemandes_refuseUnSujetNonRattache() {
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> directeurTheseService.getAccepteDemandes("dt-1", 99L));
     }
 }
