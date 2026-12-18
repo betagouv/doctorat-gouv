@@ -309,10 +309,26 @@ a.orcid-link:focus {
   color: inherit !important;
 }
 
-/* Supprime l’icône externe DSFR */
+/* Supprime l'icône externe DSFR */
 a.orcid-link::after {
   display: none !important;
   content: none !important;
+}
+
+/* Lien « direction de thèse » du bandeau sujet déjà mis en relation (ticket 235) :
+   pas de sigle d'ouverture externe, et aspect souligné même sans ORCID. */
+.lien-direction-these {
+  text-decoration: underline;
+  color: inherit;
+
+  &::after {
+    display: none !important;
+    content: none !important;
+  }
+}
+
+.lien-direction-these--inactif {
+  cursor: default;
 }
 
 /* L’icône elle-même */
