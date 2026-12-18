@@ -408,4 +408,28 @@ class DirecteurTheseServiceTest {
         assertEquals(StatutDemandeMiseEnRelation.REFUSEE, demande.getStatut());
         assertTrue(demande.getArchivee());
     }
+
+    /**
+     * Ticket 211 : une demande refusée (donc archivée) doit rester consultable
+     * depuis les archives du directeur de thèse.
+     */
+    @Test
+    void getDemandeDetail_autoriseUneDemandeRefuseeArchivee() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(10L);
+        sujet.setMatricule("M-10");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        DemandeMiseEnRelation demande = new DemandeMiseEnRelation(
+                "candidat-1", 10L, "Motivations", Boolean.TRUE, StatutDemandeMiseEnRelation.REFUSEE);
+        demande.setId(42L);
+        demande.setArchivee(Boolean.TRUE);
+        when(demandeMiseEnRelationRepository.findById(42L)).thenReturn(Optional.of(demande));
+
+        DemandeDtResponse response = directeurTheseService.getDemandeDetail("dt-1", 42L);
+
+        assertNotNull(response);
+        assertEquals("REFUSEE", response.getStatut());
+    }
 }

@@ -516,11 +516,12 @@ public class DirecteurTheseService {
         DemandeMiseEnRelation d = demandeMiseEnRelationRepository.findById(demandeId)
             .orElseThrow(() -> new IllegalArgumentException("Demande introuvable"));
         PropositionThese p = sujets.get(d.getPropositionTheseId());
+        // Lecture seule : une demande archivée (ex. refusée) reste consultable depuis
+        // les archives du DT (ticket 211). L'archivage ne masque que les listes.
         if (p == null
             || (d.getStatut() != StatutDemandeMiseEnRelation.CREE
                 && d.getStatut() != StatutDemandeMiseEnRelation.ACCEPTEE
-                && d.getStatut() != StatutDemandeMiseEnRelation.REFUSEE)
-            || Boolean.TRUE.equals(d.getArchivee())) {
+                && d.getStatut() != StatutDemandeMiseEnRelation.REFUSEE)) {
             throw new IllegalArgumentException("Demande introuvable");
         }
         Utilisateur candidat = utilisateurRepository.findById(d.getCandidatId()).orElse(null);
