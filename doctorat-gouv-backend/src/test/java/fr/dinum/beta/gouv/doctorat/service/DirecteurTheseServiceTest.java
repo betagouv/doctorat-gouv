@@ -29,12 +29,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.ProfilDtUpdateRequest;
 import fr.dinum.beta.gouv.doctorat.dto.AccepteDemandesResponse;
+import fr.dinum.beta.gouv.doctorat.dto.DemandeDtResponse;
 import fr.dinum.beta.gouv.doctorat.dto.SujetDtResponse;
 import fr.dinum.beta.gouv.doctorat.entity.AxeDeRecherche;
+import fr.dinum.beta.gouv.doctorat.entity.DemandeMiseEnRelation;
 import fr.dinum.beta.gouv.doctorat.entity.ProfilDirecteurThese;
 import fr.dinum.beta.gouv.doctorat.entity.PropositionThese;
 import fr.dinum.beta.gouv.doctorat.entity.Utilisateur;
 import fr.dinum.beta.gouv.doctorat.enums.SourceThese;
+import fr.dinum.beta.gouv.doctorat.enums.StatutDemandeMiseEnRelation;
 import fr.dinum.beta.gouv.doctorat.repository.DemandeMiseEnRelationRepository;
 import fr.dinum.beta.gouv.doctorat.repository.MessageEchangeRepository;
 import fr.dinum.beta.gouv.doctorat.repository.ProfilCandidatRepository;
@@ -378,5 +381,31 @@ class DirecteurTheseServiceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> directeurTheseService.getAccepteDemandes("dt-1", 99L));
+    }
+
+    /**
+     * Ticket 210 : le refus archive la demande, donc getDemandeDetail renvoyait un
+     * 404 alors que le refus était enregistré. La réponse doit être construite
+     * directement à partir de la demande refusée.
+     */
+    @Test
+    void refuserDemande_renvoieLeDetailSans404ApresArchivage() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(10L);
+        sujet.setMatricule("M-10");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        DemandeMiseEnRelation demande = new DemandeMiseEnRelation(
+                "candidat-1", 10L, "Motivations", Boolean.TRUE, StatutDemandeMiseEnRelation.CREE);
+        demande.setId(42L);
+        when(demandeMiseEnRelationRepository.findById(42L)).thenReturn(Optional.of(demande));
+
+        DemandeDtResponse response = directeurTheseService.refuserDemande("dt-1", 42L, "Motif du refus");
+
+        assertNotNull(response);
+        assertEquals("REFUSEE", response.getStatut());
+        assertEquals(StatutDemandeMiseEnRelation.REFUSEE, demande.getStatut());
+        assertTrue(demande.getArchivee());
     }
 }

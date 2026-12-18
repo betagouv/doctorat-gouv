@@ -626,7 +626,9 @@ public class DirecteurTheseService {
         log.info("Demande {} refusée par le directeur de thèse {}", demandeId, userId);
 
         envoyerMailRefus(userId, d, texte);
-        return getDemandeDetail(userId, demandeId);
+        // La demande vient d'être archivée : getDemandeDetail la refuserait (404 alors
+        // que le refus est enregistré, ticket 210). On construit la réponse directement.
+        return toDemandeDtResponse(d, sujets, userId);
     }
 
     private void envoyerMailRefus(String userId, DemandeMiseEnRelation d, String explication) {
