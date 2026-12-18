@@ -432,4 +432,28 @@ class DirecteurTheseServiceTest {
         assertNotNull(response);
         assertEquals("REFUSEE", response.getStatut());
     }
+
+    /**
+     * Ticket 241 : le bouton « Archiver » est affiché sur les demandes acceptées,
+     * mais le backend les refusait (403 silencieux côté front).
+     */
+    @Test
+    void archiverDemande_autoriseUneDemandeAcceptee() {
+        PropositionThese sujet = new PropositionThese();
+        sujet.setId(10L);
+        sujet.setMatricule("M-10");
+        when(propositionTheseRepository.findByDirectionTheseEmail("marie.curie@exemple.fr"))
+                .thenReturn(List.of(sujet));
+
+        DemandeMiseEnRelation demande = new DemandeMiseEnRelation(
+                "candidat-1", 10L, "Motivations", Boolean.TRUE, StatutDemandeMiseEnRelation.ACCEPTEE);
+        demande.setId(42L);
+        demande.setArchivee(Boolean.FALSE);
+        when(demandeMiseEnRelationRepository.findById(42L)).thenReturn(Optional.of(demande));
+
+        DemandeDtResponse response = directeurTheseService.archiverDemande("dt-1", 42L);
+
+        assertTrue(response.getArchivee());
+        assertTrue(demande.getArchivee());
+    }
 }

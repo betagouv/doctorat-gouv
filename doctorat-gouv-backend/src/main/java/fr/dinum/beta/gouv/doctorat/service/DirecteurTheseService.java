@@ -688,9 +688,6 @@ public class DirecteurTheseService {
         if (p == null) {
             throw new IllegalArgumentException("Demande introuvable");
         }
-        if (d.getStatut() == StatutDemandeMiseEnRelation.ACCEPTEE) {
-            throw new IllegalStateException("Une demande acceptée ne peut pas être archivée");
-        }
         if (Boolean.TRUE.equals(d.getArchivee())) {
             throw new IllegalStateException("Cette demande est déjà archivée");
         }
