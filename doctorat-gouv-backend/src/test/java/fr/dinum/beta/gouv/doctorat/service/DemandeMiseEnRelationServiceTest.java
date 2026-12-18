@@ -239,4 +239,25 @@ class DemandeMiseEnRelationServiceTest {
 
         assertEquals(StatutDemandeMiseEnRelation.BROUILLON, saved.getStatut());
     }
+
+    /**
+     * Ticket 212 : une demande refusée ne doit pas être écrasée par un nouveau
+     * brouillon (un seul dossier par candidat et par sujet).
+     */
+    @Test
+    void sauvegarderBrouillon_refuseUneDemandeDejaTraitee() {
+        when(propositionTheseService.findById(THESE_ID)).thenReturn(new PropositionTheseDto());
+
+        DemandeMiseEnRelation refusee = new DemandeMiseEnRelation(
+                USER_ID, THESE_ID, "Motivations", Boolean.TRUE, StatutDemandeMiseEnRelation.REFUSEE);
+        refusee.setId(DEMANDE_ID);
+        when(demandeRepository.findByCandidatIdAndPropositionTheseId(USER_ID, THESE_ID))
+            .thenReturn(Optional.of(refusee));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sauvegarderBrouillon(USER_ID, nouvelleDemande(), List.of()));
+
+        verify(demandeRepository, never()).save(any(DemandeMiseEnRelation.class));
+        assertEquals("Motivations", refusee.getMotivations());
+    }
 }

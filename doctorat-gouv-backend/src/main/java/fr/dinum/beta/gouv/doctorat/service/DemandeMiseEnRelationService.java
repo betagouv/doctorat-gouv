@@ -512,6 +512,12 @@ public class DemandeMiseEnRelationService {
                 throw new IllegalArgumentException(
                         "Une demande a déjà été envoyée pour cette thèse. Impossible de modifier le brouillon.");
             }
+            // Ticket 212 : un seul dossier par candidat et par sujet. Une demande
+            // refusée ou acceptée ne doit jamais être écrasée par un nouveau brouillon.
+            if (demande.getStatut() != StatutDemandeMiseEnRelation.BROUILLON) {
+                throw new IllegalArgumentException(
+                        "Vous avez déjà fait une demande pour ce sujet. Impossible de la modifier.");
+            }
             demande.setMotivations(request.getMotivations());
             demande.setRgpdConsent(request.getRgpdConsent());
             demande.setUpdatedAt(LocalDateTime.now());
