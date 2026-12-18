@@ -13,6 +13,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -735,7 +737,8 @@ public class ScalewaySearchController {
 	/**
 	 * Filtre un DTO selon les paramètres de filtre passés dans la requête.
 	 * Seuls les paramètres de filtre reconnus sont appliqués (discipline, localisation,
-	 * defisSociete, laboratoire, ecole, annee, typeProposition, masquerSujetsAttribues).
+	 * defisSociete, laboratoire, ecole, annee, typeProposition, masquerSujetsAttribues,
+	 * statutSujet).
 	 * Les paramètres inconnus (query, limit, sortField…) sont ignorés.
 	 */
 	private boolean matchesFilters(PropositionTheseDto dto, Map<String, String> params) {
@@ -843,6 +846,21 @@ public class ScalewaySearchController {
 		if ("true".equalsIgnoreCase(masquerSujetsAttribues)) {
 			String sujetAttribue = dto.getSujetAttribue();
 			if (sujetAttribue != null && "oui".equalsIgnoreCase(sujetAttribue.trim())) return false;
+		}
+
+		// 9. Statut du sujet/offre (ticket 235, bloc 4) : actif = date limite non
+		// dépassée et demandes non fermées par la direction de thèse.
+		String statutSujet = params.get("statutSujet");
+		if (statutSujet != null && !statutSujet.isBlank() && !"tous".equalsIgnoreCase(statutSujet.trim())) {
+			boolean dateOk = dto.getDateLimiteCandidature() == null
+					|| !dto.getDateLimiteCandidature().isBefore(LocalDate.now().atStartOfDay());
+			boolean demandesOk = !Boolean.FALSE.equals(dto.getAccepteDemandesMiseEnRelation());
+			boolean actif = dateOk && demandesOk;
+			if ("actifs".equalsIgnoreCase(statutSujet.trim())) {
+				if (!actif) return false;
+			} else if ("inactifs".equalsIgnoreCase(statutSujet.trim())) {
+				if (actif) return false;
+			}
 		}
 
 		return true;

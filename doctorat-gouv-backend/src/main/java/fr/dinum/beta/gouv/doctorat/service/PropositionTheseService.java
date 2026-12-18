@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -225,6 +227,24 @@ public class PropositionTheseService {
 			                andPredicates.add(cb.or(
 			                        cb.isNull(root.get("sujetAttribue")),
 			                        cb.notEqual(cb.lower(root.get("sujetAttribue")), "oui")
+			                ));
+			            }
+			        }
+
+			        /* ---------------------- STATUT SUJET/OFFRE (ticket 235, bloc 4) ---------------------- */
+			        case "statutSujet" -> {
+			            var debutJour = LocalDate.now().atStartOfDay();
+			            if ("actifs".equalsIgnoreCase(value)) {
+			                andPredicates.add(cb.and(
+			                        cb.or(cb.isNull(root.get("dateLimiteCandidature")),
+			                              cb.greaterThanOrEqualTo(root.get("dateLimiteCandidature"), debutJour)),
+			                        cb.or(cb.isNull(root.get("accepteDemandesMiseEnRelation")),
+			                              cb.isTrue(root.get("accepteDemandesMiseEnRelation")))
+			                ));
+			            } else if ("inactifs".equalsIgnoreCase(value)) {
+			                andPredicates.add(cb.or(
+			                        cb.lessThan(root.get("dateLimiteCandidature"), debutJour),
+			                        cb.isFalse(root.get("accepteDemandesMiseEnRelation"))
 			                ));
 			            }
 			        }

@@ -454,6 +454,30 @@
 				{{ 'SEARCH.SUPERVISION_OFFER' | translate }}
 			</button>
 		</div>
+
+		<!-- ===================== SWITCH STATUT (ticket 235) ===================== -->
+		<div class="offer-switch fr-mt-2w menu-margin" role="group" [attr.aria-label]="'SEARCH.STATUT_LABEL' | translate">
+			<button class="switch-btn"
+			        [class.active]="statutSujet === 'actifs'"
+			        [attr.aria-pressed]="statutSujet === 'actifs'"
+			        (click)="setStatutSujet('actifs')">
+				{{ 'SEARCH.STATUT_ACTIFS' | translate }}
+			</button>
+
+			<button class="switch-btn"
+			        [class.active]="statutSujet === 'inactifs'"
+			        [attr.aria-pressed]="statutSujet === 'inactifs'"
+			        (click)="setStatutSujet('inactifs')">
+				{{ 'SEARCH.STATUT_INACTIFS' | translate }}
+			</button>
+
+			<button class="switch-btn"
+			        [class.active]="statutSujet === 'tous'"
+			        [attr.aria-pressed]="statutSujet === 'tous'"
+			        (click)="setStatutSujet('tous')">
+				{{ 'SEARCH.STATUT_TOUS' | translate }}
+			</button>
+		</div>
 	
 		<!-- TRI PAR DATE Style 1 -->
 		<!--			<div class="sort-menu">-->
@@ -672,7 +696,7 @@
 
 	<!-- ===================== FILTRES ACTIFS ===================== -->
 	<section class="fr-tags-group fr-mt-2w"
-	         *ngIf="discipline.length || defisSociete.length || localisation.length || laboratoire.length || ecole.length || ecoleDoctoraleNumero || etablissementRor || annee.length">
+	         *ngIf="discipline.length || defisSociete.length || localisation.length || laboratoire.length || ecole.length || ecoleDoctoraleNumero || etablissementRor || annee.length || statutSujet !== 'actifs'">
 
 	  <p class="fr-text--bold">{{ 'SEARCH.ACTIVE_FILTERS' | translate }}</p>
 
@@ -739,6 +763,14 @@
 	      <span class="fr-tag">
 	        {{ formatAcademicYear(y) }}
 	<button class="fr-tag__btn" (click)="removeValue('annee', y)" title="Supprimer" [attr.aria-label]="'Supprimer ' + formatAcademicYear(y)">×</button>
+	      </span>
+	    </li>
+
+	    <!-- STATUT (ticket 235) -->
+	    <li *ngIf="statutSujet !== 'actifs'">
+	      <span class="fr-tag">
+	        Statut : {{ statutSujet === 'inactifs' ? ('SEARCH.STATUT_INACTIFS' | translate) : ('SEARCH.STATUT_TOUS' | translate) }}
+	<button class="fr-tag__btn" (click)="removeStatutSujet()" title="Supprimer" [attr.aria-label]="'Supprimer le filtre statut'">×</button>
 	      </span>
 	    </li>
 
