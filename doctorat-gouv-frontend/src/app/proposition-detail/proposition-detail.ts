@@ -153,6 +153,27 @@ export class PropositionDetail {
 			}
 		});
 	}
+
+	/**
+	 * Sujet actif (ticket 235, bloc 4) : date limite absente ou non dépassée
+	 * (à la journée près) et demandes non fermées par la direction de thèse.
+	 * Sert à masquer le bouton de demande sur la fiche.
+	 */
+	estActif(thesis: PropositionTheseDto | null): boolean {
+		if (!thesis || thesis.accepteDemandesMiseEnRelation === false) {
+			return false;
+		}
+		if (!thesis.dateLimiteCandidature) {
+			return true;
+		}
+		const limite = new Date(thesis.dateLimiteCandidature.replace(' ', 'T'));
+		if (isNaN(limite.getTime())) {
+			return true;
+		}
+		const debutJour = new Date();
+		debutJour.setHours(0, 0, 0, 0);
+		return limite.getTime() >= debutJour.getTime();
+	}
 	
 	getFirstDomaine(thesis: { domainesImpactListe: string[] | null }): string | null {
 	  return thesis.domainesImpactListe?.[0] ?? null;

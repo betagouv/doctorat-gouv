@@ -191,14 +191,14 @@
 				<!-- ========================= -->
 				<!-- BOUTON DEMANDE MISE EN RELATION -->
 				<!-- ========================= -->
-				<div class="btn-wrapper tooltip-container full-width-btn" *ngIf="thesis?.accepteDemandesMiseEnRelation !== false">
+				<div class="btn-wrapper tooltip-container full-width-btn" *ngIf="estActif(thesis)">
 					<button class="fr-btn fr-btn--lg fr-btn--primary full-btn"
 						(click)="goToDemandeMiseEnRelation()">
 						{{ 'DETAIL.DEMANDER_MISE_EN_RELATION' | translate }}
 					</button>
 				</div>
 
-				<p class="fr-alert fr-alert--info fr-alert--sm" *ngIf="thesis?.accepteDemandesMiseEnRelation === false">
+				<p class="fr-alert fr-alert--info fr-alert--sm" *ngIf="thesis && !estActif(thesis)">
 					{{ 'DETAIL.DEMANDES_MISE_EN_RELATION_FERMEES' | translate }}
 				</p>
 
@@ -397,7 +397,7 @@
 					<!-- ========================= -->
 					<!-- BOUTON DEMANDE MISE EN RELATION -->
 					<!-- ========================= -->
-					<div class="btn-wrapper tooltip-container full-width-btn" *ngIf="thesis?.accepteDemandesMiseEnRelation !== false">
+					<div class="btn-wrapper tooltip-container full-width-btn" *ngIf="estActif(thesis)">
 						<button class="fr-btn fr-btn--lg fr-btn--primary full-btn"
 							(click)="goToDemandeMiseEnRelation()">
 							{{ 'DETAIL.DEMANDER_MISE_EN_RELATION' | translate }}
