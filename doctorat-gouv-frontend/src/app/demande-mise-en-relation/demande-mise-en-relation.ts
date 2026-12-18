@@ -227,7 +227,10 @@ export class DemandeMiseEnRelation implements OnInit {
 			rgpdConsent,
 		};
 		const formData = new FormData();
-		formData.append('demande', new Blob([JSON.stringify(demande)], { type: 'application/json' }));
+		// Doit être un champ de formulaire texte (et non un Blob) : avec un Blob,
+		// le navigateur envoie une pièce jointe et Spring la convertit en MultipartFile,
+		// ce qui fait échouer le @RequestParam("demande") String du contrôleur.
+		formData.append('demande', JSON.stringify(demande));
 		// Remplacements : le nom de la pièce du FormData porte l'emplacement
 		// ("cv", "piece_<index>") ; le back sait où les replacer.
 		for (const [emplacement, fichier] of this.remplacements) {
@@ -264,7 +267,7 @@ export class DemandeMiseEnRelation implements OnInit {
 				},
 				error: (err) => {
 					this.isSubmitting = false;
-					this.errorMessage = err.error?.message || 'Une erreur est survenue. Veuillez réessayer.';
+					this.errorMessage = err.error?.message || err.error?.error || 'Une erreur est survenue. Veuillez réessayer.';
 				}
 			});
 	}
@@ -302,7 +305,7 @@ export class DemandeMiseEnRelation implements OnInit {
 				},
 				error: (err) => {
 					this.isSubmitting = false;
-					this.errorMessage = err.error?.message || 'Erreur lors de la sauvegarde du brouillon.';
+					this.errorMessage = err.error?.message || err.error?.error || 'Erreur lors de la sauvegarde du brouillon.';
 				}
 			});
 	}
