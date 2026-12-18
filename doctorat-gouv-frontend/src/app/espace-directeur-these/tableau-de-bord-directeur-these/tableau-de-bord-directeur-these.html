@@ -44,6 +44,7 @@
               En cours
             </button>
             <button type="button" class="tdb-filter-btn"
+                    *ngIf="activeFilter === 'archivees' || archivesMisesEnRelation.length || archivesRefusees.length"
                     [class.tdb-filter-btn--active]="activeFilter === 'archivees'"
                     (click)="setFilter('archivees')">
               Archivées
